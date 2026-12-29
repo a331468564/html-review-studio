@@ -1,0 +1,26 @@
+{
+  "projectId": "my_page_ab_review",
+  "filePrefix": "MyPage-Review",
+  "defaultLang": "en",
+  "projectTitle": "Landing Page Review (A/B)",
+  "projectTitleZh": "落地页评审台 (A/B)",
+  "subtitle": "Pin (P) · Box (B) · Freeze Hover (F / 3s) · One-Click Save HTML",
+  "baseDir": ".",
+  "defaultVersion": "A",
+  "versions": [
+    {
+      "id": "A",
+      "short": "Version A",
+      "shortZh": "版本 A",
+      "badge": "Current",
+      "badgeZh": "当前版",
+      "label": "Version A — Demo Page",
+      "labelZh": "版本 A — 演示页面",
+      "desc": "Replace with your own HTML file paths relative to baseDir.",
+      "descZh": "将 file 替换为你自己本地的 HTML 相对路径即可支持多版本切换。",
+      "chips": ["Pin (P)", "Box (B)", "Freeze Hover (F)"],
+      "chipsZh": ["打点 (P)", "画框 (B)", "定格悬浮 (F)"],
+      "file": "sample-page.html"
+    }
+  ]
+}

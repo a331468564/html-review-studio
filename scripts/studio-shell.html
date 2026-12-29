@@ -1,0 +1,1676 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script data-rr-self-guard="1">
+    (function () {
+      if (window.self === window.top) return;
+      var nested = false;
+      try {
+        nested = window.name === 'rrStageFrame'
+          || window.name === 'rrStageFrameMobile'
+          || Boolean(window.frameElement && (window.frameElement.id === 'rrStageFrame' || window.frameElement.id === 'rrStageFrameMobile'))
+          || Boolean(window.parent && window.parent.document && window.parent.document.getElementById('rrStageFrame'));
+      } catch (_) {
+        nested = window.name === 'rrStageFrame' || window.name === 'rrStageFrameMobile';
+      }
+      var hash = '';
+      try { hash = window.location.hash || ''; } catch (_) {}
+      if (nested) {
+        window.__RR_SELF_NESTED__ = true;
+        document.documentElement.style.display = 'none';
+        try { window.parent.postMessage({ type: 'rr-studio-nested-guard', hash: hash }, '*'); } catch (_) {}
+        try { window.stop(); } catch (_) {}
+      } else {
+        try { window.parent.postMessage({ type: 'rr-studio-nested-probe', hash: hash }, '*'); } catch (_) {}
+      }
+    })();
+  </script>
+  <title><!-- __STUDIO_TITLE__ --></title>
+  <style>
+    :root {
+      --rr-navy: #081d2e;
+      --rr-navy2: #102a43;
+      --rr-navy3: #163754;
+      --rr-brass: #c58b46;
+      --rr-brass-l: #e6bf7c;
+      --rr-ivory: #fbfaf7;
+      --rr-sand: #f2ede3;
+      --rr-line: #dfd8ca;
+      --rr-rose: #e11d48;
+      --rr-ink: #102a43;
+      --rr-muted: #5a6d7c;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #0c151f;
+      color: #eef2f6;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- Top Studio Toolbar ---------- */
+    .rr-topbar {
+      flex: none;
+      background: var(--rr-navy);
+      border-bottom: 2px solid var(--rr-brass);
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: nowrap;
+      z-index: 30;
+    }
+    @media (max-width: 1320px) {
+      .rr-topbar { flex-wrap: wrap; }
+    }
+    .rr-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 0 1 auto;
+    }
+    .rr-logo-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #d9a85a 0%, #b9853c 100%);
+      color: var(--rr-navy);
+      font-weight: 800;
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .rr-title-block { min-width: 0; }
+    .rr-title-block h1 {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rr-title-block p {
+      display: none;
+    }
+
+    /* Version Tabs */
+    .rr-vtabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 8px;
+      padding: 2px;
+      flex: none;
+    }
+    .rr-vtab {
+      border: 0;
+      background: transparent;
+      color: #cbd8e6;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: .16s;
+      white-space: nowrap;
+    }
+    .rr-vtab:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+    .rr-vtab.is-active {
+      background: var(--rr-brass);
+      color: var(--rr-navy);
+      box-shadow: 0 4px 12px rgba(197, 139, 70, .35);
+    }
+    .rr-vbadge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(8, 29, 46, .2);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .rr-vtab:not(.is-active) .rr-vbadge {
+      background: rgba(197, 139, 70, .2);
+      color: var(--rr-brass-l);
+    }
+
+    /* Annotation Mode Tools */
+    .rr-tool-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      flex: none;
+    }
+    .rr-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .rr-btn {
+      border: 0;
+      background: transparent;
+      color: #d9e2ec;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: .15s;
+    }
+    .rr-btn:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+    .rr-btn.is-active {
+      background: #fff;
+      color: var(--rr-navy);
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    .rr-btn.is-active[data-rr-mode="pin"],
+    .rr-btn.is-active[data-rr-mode="box"],
+    .rr-btn.is-active[data-rr-mode="arrow"] {
+      background: var(--rr-rose);
+      color: #fff;
+    }
+    .rr-btn kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, .16);
+      color: inherit;
+      opacity: .9;
+    }
+    .rr-btn.is-active kbd { background: rgba(0, 0, 0, .18); }
+
+    /* Freeze Hover Controls */
+    .rr-btn-ice {
+      border: 1px solid rgba(56, 189, 248, .45);
+      background: rgba(56, 189, 248, .12);
+      color: #bae6fd;
+    }
+    .rr-btn-ice:hover {
+      background: rgba(56, 189, 248, .24);
+      color: #fff;
+    }
+    .rr-btn-ice.is-frozen {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #fff;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, .35);
+    }
+    .rr-btn-ice-sub {
+      border: 1px solid rgba(255, 255, 255, .18);
+      background: rgba(255, 255, 255, .06);
+      color: #cbd8e6;
+      font-size: 11.5px;
+      padding: 5px 8px;
+    }
+
+    /* Language Switcher Pill */
+    .rr-lang-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(197, 139, 70, .42);
+      border-radius: 7px;
+      padding: 2px;
+      flex: none;
+    }
+    .rr-lang-btn {
+      border: 0;
+      background: transparent;
+      color: #cbd8e6;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: .15s;
+      white-space: nowrap;
+    }
+    .rr-lang-btn:hover { color: #fff; }
+    .rr-lang-btn.is-active {
+      background: var(--rr-brass);
+      color: var(--rr-navy);
+    }
+
+    /* Primary Save Button */
+    .rr-btn-save {
+      position: relative;
+      background: linear-gradient(135deg, #d9a85a 0%, #b9853c 100%);
+      color: var(--rr-navy);
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 7px;
+      box-shadow: 0 6px 18px rgba(197, 139, 70, .38);
+    }
+    .rr-btn-save:hover { filter: brightness(1.06); color: var(--rr-navy); background: linear-gradient(135deg, #e2b468 0%, #c58b46 100%); }
+    .rr-btn-shot {
+      border: 1px solid rgba(230, 191, 124, .45);
+      background: rgba(197, 139, 70, .16);
+      color: var(--rr-brass-l);
+    }
+    .rr-btn-shot:hover { background: rgba(197, 139, 70, .3); color: #fff; }
+    .rr-btn-shot:disabled { opacity: .6; cursor: wait; }
+    .rr-sync-pill {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, .16);
+      border: 1px solid rgba(34, 197, 94, .42);
+      color: #86efac;
+      white-space: nowrap;
+      flex: none;
+    }
+    .rr-sync-pill.is-visible { display: inline-flex; }
+    .rr-sync-pill[data-tone="saving"] {
+      background: rgba(56, 189, 248, .18);
+      border-color: rgba(56, 189, 248, .45);
+      color: #bae6fd;
+    }
+    .rr-sync-pill[data-tone="warn"] {
+      background: rgba(245, 158, 11, .2);
+      border-color: rgba(245, 158, 11, .5);
+      color: #fde68a;
+    }
+    .rr-btn-save.is-dirty::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 1.5px solid var(--rr-navy);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, .35);
+    }
+
+    /* Secondary Info & Viewport Sub-bar */
+    .rr-subbar {
+      flex: none;
+      background: #102234;
+      border-bottom: 1px solid rgba(255, 255, 255, .09);
+      padding: 5px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: nowrap;
+      font-size: 11.5px;
+      color: #d9e2ec;
+    }
+    .rr-desc-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .rr-desc-wrap > div:first-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rr-desc-chips { display: none; }
+    .rr-sub-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Frozen Hover Status Banner */
+    .rr-frozen-banner {
+      display: none;
+      flex: none;
+      background: linear-gradient(90deg, #075985 0%, #0369a1 50%, #075985 100%);
+      color: #fff;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid #38bdf8;
+    }
+    .rr-frozen-banner.is-show { display: flex; }
+    .rr-frozen-banner button {
+      border: 1px solid rgba(255, 255, 255, .5);
+      background: rgba(255, 255, 255, .15);
+      color: #fff;
+      font: inherit;
+      font-size: 11.5px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .rr-frozen-banner button:hover { background: #fff; color: #075985; }
+
+    /* ---------- Main Workspace (Stage + Feedback Sidebar) ---------- */
+    .rr-workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+    .rr-stage {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 0%, #172b40 0%, #0a121b 100%);
+      overflow: auto;
+      position: relative;
+    }
+    .rr-stage-panes {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+    .rr-stage-panes.is-split {
+      gap: 14px;
+      padding: 12px 14px;
+      align-items: stretch;
+      justify-content: center;
+    }
+    .rr-frame-wrap {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      flex: 0 0 auto;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      transition: width .26s cubic-bezier(.22, .61, .36, 1), margin .26s;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+    }
+    .rr-frame-wrap.is-sized {
+      margin: 12px auto;
+      height: calc(100% - 24px);
+      min-height: calc(100% - 24px);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .2);
+    }
+    .rr-stage-panes.is-split .rr-frame-wrap {
+      margin: 0;
+      height: 100%;
+      min-height: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .22);
+    }
+    .rr-stage-panes.is-split #rrFrameWrap {
+      flex: 1 1 auto;
+      min-width: 480px;
+      width: auto !important;
+    }
+    .rr-frame-wrap-mobile {
+      display: none;
+      width: 392px;
+      flex: 0 0 392px;
+    }
+    .rr-stage-panes.is-split .rr-frame-wrap-mobile {
+      display: flex;
+    }
+    .rr-pane-head {
+      display: none;
+      flex: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px;
+      background: #0c2236;
+      color: #dbe7f3;
+      border-bottom: 1px solid rgba(255, 255, 255, .14);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .02em;
+    }
+    .rr-stage-panes.is-split .rr-pane-head {
+      display: flex;
+    }
+    .rr-pane-dim {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: var(--rr-brass-l);
+    }
+    .rr-sync-scroll-wrap {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(197, 139, 70, .14);
+      border: 1px solid rgba(197, 139, 70, .42);
+      color: var(--rr-brass-l);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .rr-sync-scroll-wrap.is-show { display: inline-flex; }
+    .rr-sync-scroll-wrap input {
+      margin: 0;
+      accent-color: var(--rr-brass);
+      cursor: pointer;
+    }
+    #rrStageFrame, #rrStageFrameMobile {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #fff;
+    }
+
+    /* Countdown Pill */
+    .rr-countdown {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      background: #0284c7;
+      color: #fff;
+      border: 2px solid #bae6fd;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, .45);
+      display: none;
+    }
+    .rr-countdown.is-show { display: block; }
+
+    /* ---------- Right Collapsible Feedback Sidebar ---------- */
+    .rr-sidebar {
+      width: 312px;
+      flex: none;
+      background: var(--rr-ivory);
+      color: var(--rr-ink);
+      border-left: 1px solid var(--rr-line);
+      display: flex;
+      flex-direction: column;
+      transition: width .24s cubic-bezier(.22, .61, .36, 1), opacity .2s;
+      overflow: hidden;
+    }
+    .rr-sidebar.is-collapsed {
+      width: 0;
+      border-left: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .rr-sb-collapse-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border: 1px solid #d5cfc2;
+      background: var(--rr-ivory);
+      color: var(--rr-navy);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: .15s;
+      white-space: nowrap;
+    }
+    .rr-sb-collapse-btn:hover {
+      background: var(--rr-navy);
+      border-color: var(--rr-navy);
+      color: var(--rr-brass-l);
+    }
+
+    /* Floating Right-Edge Pull Tab (visible when sidebar is collapsed) */
+    .rr-edge-tab {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translate(110%, -50%);
+      z-index: 45;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 8px;
+      border: 1.5px solid var(--rr-brass);
+      border-right: 0;
+      border-radius: 10px 0 0 10px;
+      background: rgba(8, 29, 46, .94);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: -8px 12px 28px rgba(0, 0, 0, .38);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform .24s cubic-bezier(.22, .61, .36, 1), opacity .2s, background-color .16s;
+    }
+    .rr-edge-tab.is-visible {
+      transform: translate(0, -50%);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .rr-edge-tab:hover {
+      background: var(--rr-navy3);
+      padding-right: 11px;
+    }
+    .rr-edge-tab-arr {
+      color: var(--rr-brass-l);
+      font-size: 14px;
+      line-height: 1;
+    }
+    .rr-edge-tab-lbl {
+      writing-mode: vertical-rl;
+      letter-spacing: .08em;
+      font-size: 11px;
+    }
+    .rr-edge-tab-cnt {
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--rr-brass);
+      color: var(--rr-navy);
+      font-size: 10.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rr-tb-cnt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: rgba(197, 139, 70, .28);
+      color: var(--rr-brass-l);
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .rr-btn.is-active .rr-tb-cnt {
+      background: var(--rr-navy);
+      color: var(--rr-brass-l);
+    }
+    .rr-sb-head {
+      padding: 12px 14px;
+      background: #fff;
+      border-bottom: 1px solid var(--rr-line);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .rr-sb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rr-sb-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--rr-navy);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .rr-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--rr-navy);
+      color: var(--rr-brass-l);
+    }
+    .rr-reviewer-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid #d5cfc2;
+      border-radius: 6px;
+      background: var(--rr-ivory);
+      color: var(--rr-ink);
+      font: inherit;
+      font-size: 12px;
+    }
+    .rr-reviewer-input:focus { outline: 2px solid var(--rr-brass); background: #fff; }
+    .rr-filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .rr-filters select {
+      height: 29px;
+      padding: 0 8px;
+      border: 1px solid #d5cfc2;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--rr-ink);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .rr-sb-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rr-empty {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--rr-muted);
+      font-size: 12.5px;
+      line-height: 1.55;
+      background: #fff;
+      border: 1px dashed #d5cdbc;
+      border-radius: 10px;
+    }
+    .rr-empty-ico { font-size: 26px; color: var(--rr-brass); margin-bottom: 6px; }
+    .rr-empty strong { display: block; color: var(--rr-navy); font-size: 14px; margin-bottom: 4px; }
+    .rr-empty-tip {
+      margin-top: 12px;
+      padding: 9px 10px;
+      border-radius: 7px;
+      background: #eef8ff;
+      border: 1px solid #bae6fd;
+      color: #075985;
+      font-size: 11.5px;
+      text-align: left;
+    }
+
+    /* Annotation Card */
+    .rr-card {
+      background: #fff;
+      border: 1px solid #e2dbcd;
+      border-radius: 9px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: pointer;
+      transition: border-color .16s, box-shadow .16s;
+    }
+    .rr-card:hover { border-color: var(--rr-brass); }
+    .rr-card.is-selected {
+      border-color: var(--rr-brass);
+      box-shadow: 0 0 0 2px rgba(197, 139, 70, .28);
+    }
+    .rr-card.is-resolved { opacity: .68; background: #f8faf9; }
+    .rr-card-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .rr-num-dot {
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .rr-pill-ver {
+      background: var(--rr-navy);
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .rr-pill-kind {
+      background: #f1ece1;
+      color: #5b4d37;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .rr-pill-cat {
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+    }
+    .rr-pill-prio { margin-left: auto; text-transform: uppercase; font-size: 10px; }
+    .rr-card-comment {
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--rr-navy);
+      white-space: pre-wrap;
+    }
+    .rr-card-hover {
+      font-size: 11px;
+      font-weight: 600;
+      color: #0369a1;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      padding: 3px 8px;
+      border-radius: 5px;
+      align-self: flex-start;
+    }
+    .rr-card-similar {
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f766e;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 3px 8px;
+      border-radius: 5px;
+      align-self: flex-start;
+    }
+    .rr-card-rewrite {
+      font-size: 11.5px;
+      line-height: 1.45;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #2563eb;
+      border-radius: 6px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .rr-card-arrow-route {
+      font-size: 11px;
+      line-height: 1.45;
+      color: #9f1239;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: 5px;
+      padding: 4px 8px;
+      word-break: break-word;
+    }
+    .rr-card-arrow-route code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      background: #fff;
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+    .rr-rw-before { color: #64748b; text-decoration: line-through; }
+    .rr-rw-after { color: #0f766e; font-weight: 600; }
+    .rr-card-dev {
+      font-size: 11px;
+      background: #f7f4ed;
+      border: 1px solid #e6dfd1;
+      border-radius: 6px;
+      padding: 5px 8px;
+    }
+    .rr-card-dev summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #5a4b35;
+      user-select: none;
+    }
+    .rr-dev-kv {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #334e68;
+      word-break: break-word;
+    }
+    .rr-dev-kv code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      background: #fff;
+      border: 1px solid #e4ddd0;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #081d2e;
+    }
+    .rr-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding-top: 4px;
+      border-top: 1px solid #f0ebe1;
+    }
+    .rr-act {
+      border: 1px solid #dcd5c7;
+      background: #fff;
+      color: var(--rr-ink);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3.5px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .rr-act:hover { border-color: var(--rr-brass); background: #faf6ee; }
+    .rr-act-primary {
+      background: var(--rr-navy);
+      border-color: var(--rr-navy);
+      color: var(--rr-brass-l);
+    }
+    .rr-act-primary:hover { background: var(--rr-navy3); color: #fff; }
+    .rr-act-del { margin-left: auto; color: #dc2626; }
+    .rr-act-del:hover { background: #fee2e2; border-color: #fca5a5; }
+
+    /* Sidebar Global / Overall Note Box */
+    .rr-sb-overall {
+      padding: 10px 12px;
+      background: #fffdf8;
+      border-top: 1px solid #e4dccb;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .rr-overall-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .rr-overall-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--rr-navy);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .rr-overall-hint {
+      font-size: 10.5px;
+      color: var(--rr-muted);
+      font-weight: 600;
+    }
+    .rr-overall-hint[data-tone="ok"] { color: #15803d; }
+    .rr-overall-hint[data-tone="saving"] { color: #b45309; }
+    .rr-overall-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .rr-overall-chip {
+      border: 1px solid #e2d9c8;
+      background: #f7f4ed;
+      color: #475569;
+      font: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: .14s;
+    }
+    .rr-overall-chip:hover {
+      border-color: var(--rr-brass);
+      background: #fff7e6;
+      color: var(--rr-navy);
+    }
+    .rr-overall-input {
+      width: 100%;
+      min-height: 70px;
+      max-height: 170px;
+      resize: vertical;
+      border: 1px solid #d5cfc2;
+      border-radius: 7px;
+      padding: 7px 9px;
+      font: inherit;
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--rr-navy);
+      background: #fff;
+    }
+    .rr-overall-input:focus {
+      outline: 2px solid var(--rr-brass);
+      border-color: var(--rr-brass);
+    }
+    .rr-overall-input::placeholder {
+      color: #8a94a6;
+    }
+
+    /* Sidebar Footer Export Tools */
+    .rr-sb-foot {
+      padding: 10px 12px;
+      background: #fff;
+      border-top: 1px solid var(--rr-line);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .rr-foot-btn {
+      border: 1px solid #d5cfc2;
+      background: var(--rr-ivory);
+      color: var(--rr-navy);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .rr-foot-btn:hover { border-color: var(--rr-brass); background: #fff; }
+    .rr-foot-btn.is-full {
+      grid-column: 1 / -1;
+      background: var(--rr-navy);
+      border-color: var(--rr-navy);
+      color: var(--rr-brass-l);
+    }
+    .rr-foot-btn.is-full:hover { background: var(--rr-navy3); color: #fff; }
+
+    /* ---------- Modals (Composer, Help, Matrix) ---------- */
+    .rr-modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(8, 29, 46, .62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .rr-modal-bg.is-open { display: flex; }
+    .rr-modal {
+      width: min(540px, 100%);
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #fff;
+      color: var(--rr-navy);
+      border-radius: 12px;
+      border-top: 4px solid var(--rr-brass);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, .5);
+      padding: 20px 22px;
+    }
+    .rr-modal.is-wide { width: min(920px, 100%); }
+    .rr-modal h2 { margin: 0 0 12px; font-size: 16.5px; color: var(--rr-navy); }
+    .rr-locator-box {
+      background: #f7f4ed;
+      border: 1px solid #e4dccb;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #334e68;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .rr-locator-box code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      background: #fff;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid #e6dfd1;
+      color: #081d2e;
+      word-break: break-all;
+    }
+    .rr-chip-ice {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .rr-similar-row {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 11px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .rr-similar-row.is-show { display: flex; }
+    .rr-similar-row input {
+      margin: 0;
+      width: 15px;
+      height: 15px;
+      accent-color: #0284c7;
+      cursor: pointer;
+    }
+    .rr-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .rr-field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--rr-ink);
+      margin-bottom: 4px;
+    }
+    .rr-field select, .rr-field textarea {
+      width: 100%;
+      border: 1px solid #cfd8d4;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 13px;
+      color: var(--rr-navy);
+      background: #fff;
+    }
+    .rr-field textarea:focus, .rr-field select:focus { outline: 2px solid var(--rr-brass); }
+    .rr-comp-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .rr-comp-label-row label { margin-bottom: 0; }
+    .rr-btn-inline-tool {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: .14s;
+    }
+    .rr-btn-inline-tool.is-show { display: inline-flex; }
+    .rr-btn-inline-tool:hover { background: #dbeafe; border-color: #60a5fa; }
+    .rr-rewrite-box {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid #bfdbfe;
+      background: #f8fbff;
+    }
+    .rr-rewrite-box.is-show { display: flex; }
+    .rr-rewrite-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e40af;
+    }
+    .rr-rewrite-before {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #475569;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 5px 8px;
+      word-break: break-word;
+    }
+    .rr-quick-phrases {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 0 0 8px;
+    }
+    .rr-quick-phrases:empty { display: none; }
+    .rr-qchip {
+      border: 1px solid #dfd8ca;
+      background: #f7f4ed;
+      color: var(--rr-navy);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: .14s;
+    }
+    .rr-qchip:hover {
+      border-color: var(--rr-brass);
+      background: #fff7e6;
+      color: var(--rr-navy);
+    }
+    .rr-attach-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border: 1px dashed #cfc7b8;
+      border-radius: 7px;
+      background: #faf8f3;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rr-attach-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #475569;
+    }
+    .rr-attach-thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .rr-attach-thumbs:empty { display: none; }
+    .rr-attach-item {
+      position: relative;
+      width: 78px;
+      height: 54px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #d5cfc2;
+      background: #fff;
+    }
+    .rr-attach-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .rr-attach-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 12px;
+      line-height: 18px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .rr-attach-draw {
+      position: absolute;
+      left: 2px;
+      bottom: 2px;
+      border: 0;
+      border-radius: 4px;
+      background: rgba(225, 29, 72, 0.88);
+      color: #fff;
+      font: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.2;
+      padding: 2px 5px;
+      cursor: pointer;
+    }
+    .rr-attach-draw:hover { background: #be123c; }
+    .rr-markup-bg { z-index: 105; }
+    .rr-markup-modal { width: min(820px, 96vw); }
+    .rr-markup-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #0f2438;
+      color: #e2e8f0;
+    }
+    .rr-markup-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0b1622;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      max-height: 58vh;
+      overflow: auto;
+    }
+    #rrMarkupCanvas {
+      max-width: 100%;
+      max-height: 54vh;
+      width: auto;
+      height: auto;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+      border-radius: 4px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
+    }
+    .rr-card-thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .rr-card-thumb {
+      width: 68px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid #dfd8ca;
+      display: block;
+    }
+    .rr-contrast-bad {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-weight: 700;
+    }
+    .rr-contrast-ok {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+    }
+    .rr-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    /* Comparison Table */
+    .rr-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .rr-table th, .rr-table td { border: 1px solid #dfd8ca; padding: 9px 11px; text-align: left; vertical-align: top; line-height: 1.48; }
+    .rr-table th { background: var(--rr-navy); color: #fff; }
+    .rr-table th.is-rec { background: #143652; color: var(--rr-brass-l); }
+    .rr-table td.is-rec { background: #fffcf5; }
+
+    /* Help Steps */
+    .rr-help-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .rr-help-step {
+      background: #f7f4ed;
+      border: 1px solid #e4dccb;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .rr-help-step strong { display: block; color: var(--rr-navy); margin-bottom: 4px; font-size: 13px; }
+    .rr-help-step span { color: var(--rr-brass); font-weight: 800; margin-right: 5px; }
+
+    /* Toast */
+    .rr-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--rr-navy);
+      color: #fff;
+      border: 1.5px solid var(--rr-brass);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s, transform .22s;
+      z-index: 120;
+      max-width: 90vw;
+    }
+    .rr-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .rr-toast[data-tone="ok"] { border-color: #22c55e; }
+    .rr-toast[data-tone="warn"] { border-color: #f59e0b; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .rr-tool-cluster { flex-wrap: wrap; }
+      .rr-subbar { flex-wrap: wrap; }
+    }
+    @media (max-width: 768px) {
+      .rr-topbar { padding: 6px 10px; gap: 6px; }
+      .rr-subbar { padding: 5px 10px; }
+      .rr-workspace { position: relative; }
+      .rr-sidebar {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(320px, 88vw);
+        z-index: 50;
+        box-shadow: -12px 0 36px rgba(0, 0, 0, .45);
+      }
+      .rr-sidebar.is-collapsed { width: 0; box-shadow: none; }
+      .rr-form-row, .rr-help-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP TOOLBAR -->
+  <header class="rr-topbar">
+    <div class="rr-brand">
+      <div class="rr-logo-mark">RS</div>
+      <div class="rr-title-block">
+        <h1><!-- __HEADER_TITLE__ --></h1>
+        <p><!-- __HEADER_SUBTITLE__ --></p>
+      </div>
+    </div>
+
+    <div class="rr-vtabs" id="rrVersionTabs" role="tablist" aria-label="Design versions"></div>
+
+    <div class="rr-tool-cluster">
+      <!-- Modes: Browse / Pin / Box -->
+      <div class="rr-seg" role="group" aria-label="Annotation tools">
+        <button type="button" class="rr-btn is-active" data-rr-mode="browse" title="Interact with page normally (V)">
+          <span>&#9658; <span data-i18n="modeBrowse">Browse</span></span><kbd>V</kbd>
+        </button>
+        <button type="button" class="rr-btn" data-rr-mode="pin" title="Click any element to drop a comment pin (P)">
+          <span>&#9906; <span data-i18n="modePin">Pin</span></span><kbd>P</kbd>
+        </button>
+        <button type="button" class="rr-btn" data-rr-mode="box" title="Drag to draw a highlight box anywhere (B)">
+          <span>&#9634; <span data-i18n="modeBox">Draw Box</span></span><kbd>B</kbd>
+        </button>
+        <button type="button" class="rr-btn" data-rr-mode="arrow" title="Drag from source element to target to draw a pointer arrow (A)">
+          <span>&#8599; <span data-i18n="modeArrow">Arrow</span></span><kbd>A</kbd>
+        </button>
+      </div>
+
+      <!-- Hover Freeze Controls -->
+      <div class="rr-seg" role="group" aria-label="Freeze hover menus">
+        <button type="button" class="rr-btn rr-btn-ice" id="rrBtnFreeze" title="Lock currently open hover dropdown/mega menu (F)">
+          <span>&#10052; Freeze Hover</span><kbd>F</kbd>
+        </button>
+        <button type="button" class="rr-btn rr-btn-ice-sub" id="rrBtnFreeze3s" data-i18n="freeze3s" title="Gives you 3 seconds to hover a menu, then locks it automatically">
+          3s Timer
+        </button>
+      </div>
+
+      <!-- Export Annotated Screenshot -->
+      <button type="button" class="rr-btn rr-btn-shot" id="rrBtnScreenshot" title="Export annotated screenshot PNG of current issues">
+        &#128248; <span data-i18n="btnScreenshot">Screenshot</span>
+      </button>
+
+      <!-- Live Sync Status Pill (shown when host bridge is active) -->
+      <span class="rr-sync-pill" id="rrSyncStatus" role="status" aria-live="polite"></span>
+
+      <!-- Primary One-Click Save -->
+      <button type="button" class="rr-btn rr-btn-save" id="rrBtnSaveHtml" title="Save all annotations inside this standalone HTML file to send back">
+        &#128190; <span data-i18n="saveHtml">Save Annotated HTML</span>
+      </button>
+
+      <!-- Bilingual Language Switcher (EN / 中文) -->
+      <div class="rr-lang-seg" role="group" aria-label="Language switch">
+        <button type="button" class="rr-lang-btn is-active" data-rr-lang="en">EN</button>
+        <button type="button" class="rr-lang-btn" data-rr-lang="zh">中文</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SUB-BAR: Version Summary + Viewport Switcher + Matrix/Help -->
+  <div class="rr-subbar">
+    <div class="rr-desc-wrap" id="rrVersionDesc"></div>
+    <div class="rr-sub-right">
+      <div class="rr-seg" aria-label="Viewport preview width">
+        <button type="button" class="rr-btn is-active" data-rr-vp="100%" data-i18n="vpFull">Full</button>
+        <button type="button" class="rr-btn" data-rr-vp="1440px">1440</button>
+        <button type="button" class="rr-btn" data-rr-vp="1280px">1280</button>
+        <button type="button" class="rr-btn" data-rr-vp="390px" data-i18n="vpMobile">Mobile</button>
+        <button type="button" class="rr-btn" data-rr-vp="split" data-i18n="vpSplit">Split</button>
+      </div>
+      <label class="rr-sync-scroll-wrap" id="rrSyncScrollWrap" title="Synchronize vertical scrolling between Desktop and Mobile panes">
+        <input type="checkbox" id="rrSyncScrollToggle" checked>
+        <span data-i18n="syncScroll">Sync Scroll</span>
+      </label>
+      <!-- __MATRIX_BUTTON__ -->
+      <button type="button" class="rr-btn" id="rrBtnHelp" style="border:1px solid rgba(255,255,255,.18);" data-i18n="btnGuide">? Guide</button>
+      <button type="button" class="rr-btn is-active" id="rrToggleSidebar" style="border:1px solid rgba(255,255,255,.18);" title="Show / Hide Review Comments Sidebar (C)">
+        <span data-i18n="btnComments">Comments</span>
+        <span class="rr-tb-cnt" id="rrTopCount">0</span>
+        <kbd>C</kbd>
+      </button>
+    </div>
+  </div>
+
+  <!-- ACTIVE HOVER FROZEN BANNER -->
+  <div class="rr-frozen-banner" id="rrFrozenBanner">
+    <span>&#10052; <strong data-i18n="frozenPrefix">HOVER FROZEN:</strong> <span id="rrFrozenLabel">Mega Menu</span> — <span data-i18n="frozenHint">You can now move freely, drop Pins (P), or Draw Boxes (B) on hover-only items!</span></span>
+    <button type="button" id="rrUnfreezeBannerBtn" data-i18n="unfreezeFull">Unfreeze Hover (F)</button>
+  </div>
+
+  <!-- WORKSPACE: Live Stage + Feedback Sidebar -->
+  <div class="rr-workspace">
+    <main class="rr-stage">
+      <div class="rr-countdown" id="rrCountdownPill"></div>
+      <div class="rr-stage-panes" id="rrStagePanes">
+        <div class="rr-frame-wrap" id="rrFrameWrap">
+          <div class="rr-pane-head" id="rrPaneHeadPrimary">
+            <span data-i18n="paneDesktop">Desktop</span>
+            <span class="rr-pane-dim" id="rrPaneDimPrimary">Desktop</span>
+          </div>
+          <iframe id="rrStageFrame" name="rrStageFrame" src="about:blank" title="Interactive Page Preview"></iframe>
+        </div>
+        <div class="rr-frame-wrap rr-frame-wrap-mobile" id="rrFrameWrapMobile">
+          <div class="rr-pane-head" id="rrPaneHeadMobile">
+            <span data-i18n="paneMobile">Mobile</span>
+            <span class="rr-pane-dim">390px</span>
+          </div>
+          <iframe id="rrStageFrameMobile" name="rrStageFrameMobile" src="about:blank" title="Mobile 390px Page Preview"></iframe>
+        </div>
+      </div>
+      <button type="button" class="rr-edge-tab" id="rrEdgeTab" title="Expand Review Comments Sidebar (C)" aria-label="Expand comments sidebar">
+        <span class="rr-edge-tab-arr">&#171;</span>
+        <span class="rr-edge-tab-lbl" data-i18n="edgeTabLabel">Comments</span>
+        <span class="rr-edge-tab-cnt" id="rrEdgeCount">0</span>
+      </button>
+    </main>
+
+    <aside class="rr-sidebar" id="rrSidebar" aria-label="Annotations panel">
+      <div class="rr-sb-head">
+        <div class="rr-sb-row">
+          <span class="rr-sb-title"><span data-i18n="sidebarTitle">Review Comments</span> <span class="rr-count" id="rrCountBadge">0/0</span></span>
+          <button type="button" class="rr-sb-collapse-btn" id="rrSbCollapseBtn" title="Hide sidebar for full-width view (C)">
+            <span data-i18n="hideSidebar">Hide</span> &#187;
+          </button>
+        </div>
+        <input type="text" class="rr-reviewer-input" id="rrReviewerName" placeholder="Your name (used for saved filename, e.g. Alex)">
+        <div class="rr-filters">
+          <select id="rrFilterVersion" aria-label="Filter by version">
+            <option value="all">All Versions</option>
+            <!-- __FILTER_VERSION_OPTIONS__ -->
+          </select>
+          <select id="rrFilterStatus" aria-label="Filter by status">
+            <option value="all" data-i18n="stAll">All Status</option>
+            <option value="open" data-i18n="stOpen">Open Only</option>
+            <option value="resolved" data-i18n="stResolved">Resolved Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="rr-sb-list" id="rrSidebarList"></div>
+
+      <div class="rr-sb-overall" id="rrOverallBox">
+        <div class="rr-overall-head">
+          <span class="rr-overall-title">&#128221; <span data-i18n="overallTitle">Overall Page Note</span></span>
+          <span class="rr-overall-hint" id="rrOverallHint" data-i18n="overallAutoSave">Auto-saved</span>
+        </div>
+        <div class="rr-overall-chips" id="rrOverallChips" aria-label="Quick overall remarks"></div>
+        <textarea class="rr-overall-input" id="rrOverallNote" rows="3" placeholder="Add page-wide notes without pinning every block, e.g. 'Other matching sections have the same issue'..."></textarea>
+      </div>
+
+      <div class="rr-sb-foot">
+        <button type="button" class="rr-foot-btn is-full" id="rrBtnCopyBrief">&#128203; <span data-i18n="copyBrief">Copy AI / Dev Fix Brief (MD)</span></button>
+        <button type="button" class="rr-foot-btn" id="rrBtnExportJson">&#8681; <span data-i18n="exportJson">Export JSON</span></button>
+        <button type="button" class="rr-foot-btn" id="rrBtnImportJson">&#8679; <span data-i18n="mergeJson">Merge JSON</span></button>
+        <input type="file" id="rrImportInput" accept=".json" style="display:none;">
+      </div>
+    </aside>
+  </div>
+
+  <!-- COMMENT COMPOSER MODAL -->
+  <div class="rr-modal-bg" id="rrComposerModal" role="dialog" aria-modal="true" aria-labelledby="rrCompTitle">
+    <div class="rr-modal">
+      <h2 id="rrCompTitle">New Annotation</h2>
+      <div class="rr-locator-box" id="rrCompLocator"></div>
+      <label class="rr-similar-row" id="rrSimilarRow">
+        <input type="checkbox" id="rrCompApplySimilar">
+        <span id="rrSimilarLabel">Apply to all similar elements on page</span>
+      </label>
+      <form id="rrCompForm">
+        <div class="rr-form-row">
+          <div class="rr-field">
+            <label for="rrCompCategory" data-i18n="lblCategory">Category</label>
+            <select id="rrCompCategory">
+              <option value="copy" data-i18n="cat_copy">Copy / Text</option>
+              <option value="visual" data-i18n="cat_visual">Visual / Style</option>
+              <option value="layout" data-i18n="cat_layout">Layout / Spacing</option>
+              <option value="interaction" data-i18n="cat_interaction">Hover / Interaction</option>
+              <option value="bug" data-i18n="cat_bug">Bug / Fix</option>
+            </select>
+          </div>
+          <div class="rr-field">
+            <label for="rrCompPriority" data-i18n="lblPriority">Priority</label>
+            <select id="rrCompPriority">
+              <option value="high" data-i18n="prio_high">High</option>
+              <option value="medium" selected data-i18n="prio_medium">Medium</option>
+              <option value="low" data-i18n="prio_low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div class="rr-field">
+          <div class="rr-comp-label-row">
+            <label for="rrCompText" data-i18n="lblFeedback">Your Feedback Note *</label>
+            <button type="button" class="rr-btn-inline-tool" id="rrBtnLoadOriginal">&#9998; <span data-i18n="btnLoadOriginal">Load Original Text</span></button>
+          </div>
+          <div class="rr-quick-phrases" id="rrQuickPhrases" aria-label="Quick feedback phrases"></div>
+          <textarea id="rrCompText" rows="4" placeholder="Describe what you'd like changed, e.g. 'Increase contrast on the primary CTA button' or 'Tighten hero headline spacing'..."></textarea>
+          <div class="rr-rewrite-box" id="rrRewriteWrap">
+            <div class="rr-rewrite-head">
+              <span data-i18n="rewriteTitle">Before → After Copy Rewrite</span>
+              <button type="button" class="rr-act" id="rrBtnClearRewrite" data-i18n="btnClearRewrite">Clear</button>
+            </div>
+            <div class="rr-rewrite-before"><strong data-i18n="rewriteBefore">Before:</strong> <span id="rrRewriteBeforeText"></span></div>
+            <textarea id="rrCompSuggestedText" rows="2" placeholder="Edit the original text directly here for exact Before → After replacement..."></textarea>
+          </div>
+          <div class="rr-attach-box" id="rrAttachBox">
+            <div class="rr-attach-head">
+              <span data-i18n="attachHint">Reference images (optional, max 3 · Ctrl+V paste or upload)</span>
+              <button type="button" class="rr-act" id="rrBtnAddAttach" data-i18n="btnAddAttach">+ Add Image</button>
+              <input type="file" id="rrAttachInput" accept="image/*" multiple style="display:none;">
+            </div>
+            <div class="rr-attach-thumbs" id="rrAttachThumbs"></div>
+          </div>
+        </div>
+        <div class="rr-modal-actions">
+          <button type="button" class="rr-act" id="rrCompCancel" style="padding:7px 14px;font-size:12.5px;" data-i18n="btnCancel">Cancel</button>
+          <button type="submit" class="rr-btn rr-btn-save" style="padding:7px 18px;" data-i18n="btnSaveComment">Save Comment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ATTACHMENT MARKUP MODAL (Native Canvas Red-Pen / Circle / Arrow) -->
+  <div class="rr-modal-bg rr-markup-bg" id="rrMarkupModal" role="dialog" aria-modal="true" aria-labelledby="rrMarkupTitle">
+    <div class="rr-modal rr-markup-modal">
+      <h2 id="rrMarkupTitle" data-i18n="markupTitle">Markup Reference Image</h2>
+      <div class="rr-markup-tools">
+        <div class="rr-seg" role="group" aria-label="Markup drawing tools">
+          <button type="button" class="rr-btn is-active" data-rr-mtool="pen">&#9998; <span data-i18n="mtoolPen">Red Pen</span></button>
+          <button type="button" class="rr-btn" data-rr-mtool="circle">&#9711; <span data-i18n="mtoolCircle">Red Circle</span></button>
+          <button type="button" class="rr-btn" data-rr-mtool="arrow">&#8599; <span data-i18n="mtoolArrow">Red Arrow</span></button>
+        </div>
+        <div class="rr-seg" role="group" aria-label="Markup history actions">
+          <button type="button" class="rr-btn" id="rrMarkupUndo">&#8630; <span data-i18n="mtoolUndo">Undo</span></button>
+          <button type="button" class="rr-btn" id="rrMarkupClear">&#128465; <span data-i18n="mtoolClear">Clear</span></button>
+        </div>
+      </div>
+      <div class="rr-markup-stage">
+        <canvas id="rrMarkupCanvas" width="640" height="360"></canvas>
+      </div>
+      <div class="rr-modal-actions">
+        <button type="button" class="rr-act" id="rrMarkupCancel" style="padding:7px 14px;font-size:12.5px;" data-i18n="btnCancel">Cancel</button>
+        <button type="button" class="rr-btn rr-btn-save" id="rrMarkupSave" style="padding:7px 18px;" data-i18n="markupSave">Apply Markup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK HELP MODAL -->
+  <div class="rr-modal-bg" id="rrHelpModal" role="dialog" aria-modal="true" aria-labelledby="rrHelpTitle">
+    <div class="rr-modal">
+      <h2 id="rrHelpTitle" data-i18n="helpTitle">How to Review &amp; Annotate (4 Easy Steps)</h2>
+      <div class="rr-help-grid" id="rrHelpGrid"></div>
+      <div class="rr-modal-actions">
+        <button type="button" class="rr-btn rr-btn-save" id="rrHelpClose" data-i18n="btnGotIt">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VERSION COMPARISON MATRIX MODAL -->
+  <div class="rr-modal-bg" id="rrMatrixModal" role="dialog" aria-modal="true" aria-labelledby="rrMatrixTitle">
+    <div class="rr-modal is-wide">
+      <h2 id="rrMatrixTitle" data-i18n="matrixTitle">Version Comparison Matrix</h2>
+      <div id="rrMatrixBody"><!-- __MATRIX_HTML__ --></div>
+      <div class="rr-modal-actions">
+        <button type="button" class="rr-btn rr-btn-save" id="rrMatrixClose" data-i18n="btnCloseMatrix">Close Comparison</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rr-toast" id="rrToast" role="status" aria-live="polite"></div>
+
+  <!-- __EMBEDDED_DATA_SCRIPTS__ -->
+  <script id="ron-review-payload" type="application/json">{}</script>
+  <script>
+    /* __INLINE_REVIEW_KIT_JS__ */
+  </script>
+  <!-- __EXTRA_BRIDGE_SCRIPTS__ -->
+</body>
+</html>

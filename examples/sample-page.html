@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sample Demo Page — Try HTML Review Studio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #0f172a; background: #f8fafc; }
+    header.site-header {
+      position: sticky; top: 0; z-index: 50; height: 64px; background: #fff;
+      border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
+    }
+    .brand { font-weight: 800; font-size: 16px; color: #081d2e; letter-spacing: .04em; }
+    nav.main-nav { display: flex; align-items: center; gap: 24px; height: 100%; }
+    .nav-item { position: relative; height: 100%; display: flex; align-items: center; }
+    .nav-link { font-size: 14px; font-weight: 600; color: #334155; text-decoration: none; padding: 8px 10px; border-radius: 6px; }
+    .nav-item:hover .nav-link { color: #081d2e; background: #f1f5f9; }
+    .mega-dropdown {
+      position: absolute; top: 100%; left: 0; width: 420px; background: #fff;
+      border: 1px solid #e2e8f0; border-top: 3px solid #c58b46; border-radius: 0 0 12px 12px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, .16); padding: 18px;
+      opacity: 0; visibility: hidden; transform: translateY(-6px); transition: .2s;
+    }
+    .nav-item:hover .mega-dropdown { opacity: 1; visibility: visible; transform: none; }
+    .mega-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mega-card {
+      padding: 12px; border-radius: 8px; background: #f8fafc; border: 1px solid #e2e8f0;
+      text-decoration: none; color: inherit; display: block;
+    }
+    .mega-card:hover { border-color: #c58b46; background: #fffbf2; }
+    .mega-card strong { display: block; font-size: 13.5px; color: #081d2e; }
+    .mega-card span { font-size: 12px; color: #64748b; }
+    .cta-btn {
+      background: #c58b46; color: #fff; text-decoration: none; padding: 9px 16px;
+      border-radius: 8px; font-size: 13px; font-weight: 700;
+    }
+    section.hero-section {
+      background: linear-gradient(135deg, #081d2e 0%, #173a58 100%);
+      color: #fff; padding: 88px 32px; text-align: center;
+    }
+    section.hero-section h1 { margin: 0 0 12px; font-size: 40px; }
+    section.hero-section p { margin: 0 auto 24px; max-width: 600px; color: #cbd5e1; font-size: 16px; line-height: 1.6; }
+    section.cards-section { max-width: 1080px; margin: 40px auto; padding: 0 24px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .feature-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px; }
+    .feature-card h3 { margin: 0 0 8px; color: #081d2e; font-size: 17px; }
+    .feature-card p { margin: 0; color: #64748b; font-size: 14px; line-height: 1.55; }
+    @media (max-width: 768px) {
+      header.site-header { padding: 0 14px; gap: 10px; }
+      nav.main-nav { gap: 10px; }
+      .nav-link { font-size: 12.5px; padding: 6px 6px; }
+      .cta-btn { padding: 7px 10px; font-size: 12px; white-space: nowrap; }
+      .mega-dropdown { width: min(340px, 90vw); }
+      .mega-grid { grid-template-columns: 1fr; }
+      section.hero-section { padding: 56px 18px; }
+      section.hero-section h1 { font-size: 28px; }
+      section.cards-section { grid-template-columns: 1fr; margin: 24px auto; padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" aria-label="Primary Header">
+    <div class="brand">ACME STUDIO</div>
+    <nav class="main-nav" aria-label="Main Navigation">
+      <div class="nav-item">
+        <a class="nav-link" href="#solutions">Solutions &#9662;</a>
+        <div class="mega-dropdown" role="region" aria-label="Solutions Dropdown">
+          <div class="mega-grid">
+            <a class="mega-card" href="#design"><strong>Brand Design</strong><span>Visual systems &amp; guidelines</span></a>
+            <a class="mega-card" href="#web"><strong>Web Engineering</strong><span>Fast modern storefronts</span></a>
+            <a class="mega-card" href="#audit"><strong>UX Audit</strong><span>Conversion optimization</span></a>
+            <a class="mega-card" href="#support"><strong>Ongoing Support</strong><span>Dedicated design desk</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="nav-item"><a class="nav-link" href="#work">Portfolio</a></div>
+      <div class="nav-item"><a class="nav-link" href="#pricing">Pricing</a></div>
+      <div class="nav-item"><a class="nav-link" href="#about">About</a></div>
+    </nav>
+    <a class="cta-btn" href="#contact">Start Your Project</a>
+  </header>
+
+  <section class="hero-section" id="solutions" aria-label="Hero Banner">
+    <h1>Try Pinning, Drawing Boxes &amp; Freezing Hover</h1>
+    <p>Hover over "Solutions" in the top bar and press F (or click the 3s timer) to lock the dropdown open, then draw a box or drop a pin on any card inside it.</p>
+    <a class="cta-btn" href="#contact">Request a Quote &rarr;</a>
+  </section>
+
+  <section class="cards-section" id="work" aria-label="Feature Highlights">
+    <article class="feature-card" id="pricing">
+      <h3>01 · Pin Any Element</h3>
+      <p>Switch to Pin (P) and click this card to auto-capture its exact CSS class, section, and text.</p>
+    </article>
+    <article class="feature-card" id="about">
+      <h3>02 · Draw Highlight Boxes</h3>
+      <p>Switch to Box (B) and drag a rectangle over any layout area or spacing gap to leave clear visual feedback.</p>
+    </article>
+    <article class="feature-card" id="contact">
+      <h3>03 · One-Click Offline Save</h3>
+      <p>Click Save HTML in the top-right bar to download a single self-contained file with every annotation built in.</p>
+    </article>
+  </section>
+</body>
+</html>
