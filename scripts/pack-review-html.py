@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-HTML Review Studio — Universal Single-File Offline HTML Review Packer (v3.0)
+HTML Review Studio — Universal Single-File Offline HTML Review Packer (v3.1)
 ============================================================================
 Turn ANY local HTML page OR multi-version A/B/C prototype set into a
 100% self-contained, offline, bilingual (EN / 中文) visual review & annotation HTML file.
@@ -232,6 +232,49 @@ CSS_URL_RE = re.compile(
     r"""url\(\s*(?:(["'])([^"']+)\1|([^)'"\s]+))\s*\)""",
     re.IGNORECASE,
 )
+SCRIPT_ASSET_STR_RE = re.compile(
+    r"""(["'])((?:\\/|[^"'\\\r\n]){1,512})\1"""
+)
+SCRIPT_ASSET_EXT_RE = re.compile(
+    r"""\.(?:png|jpe?g|webp|svg|gif|bmp|ico|avif|woff2?|ttf|otf|eot)(?:[?#][^\s"']*)?$""",
+    re.IGNORECASE,
+)
+SKIP_SCRIPT_TYPES = {"application/ld+json", "importmap", "speculationrules"}
+
+
+def rewrite_inline_script_assets(
+    js_text: str,
+    html_dir: Path,
+    registry: AssetRegistry,
+    project_root: Path | None = None,
+) -> str:
+    """Rewrite quoted local relative asset paths inside inline <script> blocks to AssetRegistry tokens."""
+    root_resolved = project_root.resolve() if project_root is not None else None
+
+    def repl_str(m: re.Match) -> str:
+        quote, raw_val = m.group(1), m.group(2)
+        candidate_val = raw_val.replace("\\/", "/").strip()
+        if (
+            not candidate_val
+            or is_external_or_special_url(candidate_val)
+            or candidate_val.startswith(("/", "\\"))
+            or re.match(r"^[a-zA-Z]:", candidate_val)
+            or not SCRIPT_ASSET_EXT_RE.search(candidate_val)
+        ):
+            return m.group(0)
+        target = resolve_local_url(candidate_val, html_dir)
+        if not target or target.suffix.lower() not in ASSET_EXTS:
+            return m.group(0)
+        if root_resolved is not None:
+            try:
+                if not target.is_relative_to(root_resolved):
+                    return m.group(0)
+            except (ValueError, OSError):
+                return m.group(0)
+        token = registry.register(target)
+        return f"{quote}{token}{quote}"
+
+    return SCRIPT_ASSET_STR_RE.sub(repl_str, js_text)
 
 
 def rewrite_css_assets(
@@ -310,6 +353,7 @@ def inline_local_resources(
     html_dir: Path,
     registry: AssetRegistry,
     strip_external_fonts: bool = True,
+    project_root: Path | None = None,
 ) -> str:
     """Inline local CSS/JS and rewrite local HTML/CSS asset references context-aware."""
     masked, comments = _mask_html_comments(html_text)
@@ -417,6 +461,27 @@ def inline_local_resources(
     masked = re.sub(
         r"(<script\b[^>]*\bsrc\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s\"'=<>`]+)[^>]*>)\s*</script\s*>",
         repl_script,
+        masked,
+        flags=re.IGNORECASE,
+    )
+
+    # 3b. Rewrite local relative asset paths inside inline <script> blocks (e.g. JSON registries)
+    def repl_inline_script_assets(m: re.Match) -> str:
+        open_tag, body, close_tag = m.group(1), m.group(2), m.group(3)
+        attrs = parse_tag_attrs(open_tag)
+        if attrs.get("src", "").strip():
+            return m.group(0)
+        stype = attrs.get("type", "").strip().lower().split(";")[0].strip()
+        if stype in SKIP_SCRIPT_TYPES:
+            return m.group(0)
+        if "." not in body:
+            return m.group(0)
+        rewritten = rewrite_inline_script_assets(body, html_dir, registry, project_root=project_root)
+        return f"{open_tag}{rewritten}{close_tag}"
+
+    masked = re.sub(
+        r"(<script\b[^>]*>)([\s\S]*?)(</script\s*>)",
+        repl_inline_script_assets,
         masked,
         flags=re.IGNORECASE,
     )
@@ -607,7 +672,10 @@ def main() -> None:
                 raise FileNotFoundError(f"Version '{vid}' source HTML not found: {src_path}")
             raw_html = read_text_auto(src_path)
             check_not_already_packed(raw_html, src_path)
-            version_htmls[vid] = inline_local_resources(raw_html, src_path.parent, registry, strip_external_fonts=strip_fonts)
+            proj_root = base_dir if src_path.is_relative_to(base_dir) else src_path.parent
+            version_htmls[vid] = inline_local_resources(
+                raw_html, src_path.parent, registry, strip_external_fonts=strip_fonts, project_root=proj_root
+            )
             cleaned_v = {k: vv for k, vv in v.items() if k != "file"}
             cleaned_v["id"] = vid
             clean_versions.append(cleaned_v)
@@ -633,7 +701,7 @@ def main() -> None:
             raise FileNotFoundError(f"Source HTML not found: {src_path}")
         raw_html = read_text_auto(src_path)
         check_not_already_packed(raw_html, src_path)
-        inlined = inline_local_resources(raw_html, src_path.parent, registry, strip_external_fonts=strip_fonts)
+        inlined = inline_local_resources(raw_html, src_path.parent, registry, strip_external_fonts=strip_fonts, project_root=None)
         studio_cfg = {
             "projectId": make_project_id(src_path.stem),
             "filePrefix": src_path.stem + "-Review",

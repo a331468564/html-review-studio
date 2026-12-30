@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated regression tests for HTML Review Studio v3.0 standalone OSS kit."""
+"""Automated regression tests for HTML Review Studio v3.1 standalone OSS kit."""
 from __future__ import annotations
 
 import json
@@ -176,6 +176,67 @@ class HtmlReviewStudioOssTests(unittest.TestCase):
             self.assertIn("Suggested Rewrite (Before → After)", md)
             self.assertIn("01 · Pin Elements", md)
             self.assertIn("Apply to Similar Elements (2 more)", md)
+
+    def test_v31_script_asset_inlining_and_chrome_hooks(self) -> None:
+        import base64
+        import re
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "assets"
+            assets.mkdir()
+            # Minimal valid 1x1 PNG (zero Pillow dependency required in CI)
+            tiny_png = base64.b64decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+            )
+            (assets / "shared.png").write_bytes(tiny_png)
+            (assets / "only-js.png").write_bytes(tiny_png)
+
+            src = root / "page.html"
+            src.write_text(
+                """<!doctype html><html><head><title>v3.1 Test</title>
+<script>window.__REGISTRY__ = {"shared": "./assets/shared.png", "jsOnly": "./assets/only-js.png", "escaped": ".\\/assets\\/only-js.png", "remote": "https://example.com/a.png", "missing": "./assets/nope.png"};</script>
+<script type="application/ld+json">{"@type":"Article","image":["./assets/shared.png"]}</script>
+</head><body><img src="./assets/shared.png" alt="shared"></body></html>""",
+                encoding="utf-8",
+            )
+            out_html = root / "Packed.html"
+            subprocess.run(
+                [sys.executable, "-u", str(SCRIPTS / "pack-review-html.py"), str(src), "-o", str(out_html)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            packed = out_html.read_text(encoding="utf-8")
+            # v3.1 chrome collapse, auto-hide, minimap & scrollable version bar hooks
+            for hook in (
+                'id="rrChromeWrap"',
+                'id="rrBtnAutoHideChrome"',
+                'id="rrBtnCollapseChrome"',
+                'id="rrChromeRestorePill"',
+                'id="rrTopRevealStrip"',
+                'id="rrVersionBar"',
+                'id="rrVtabPrev"',
+                'id="rrVtabNext"',
+                'id="rrMinimap"',
+                'id="rrMinimapTicks"',
+                "window.HTML_REVIEW_STUDIO = window.RON_REVIEW_KIT",
+            ):
+                self.assertIn(hook, packed)
+
+            am = json.loads(re.search(r'id="ron-asset-map"[^>]*>(\{.*?\})</script>', packed).group(1))
+            self.assertEqual(len(am), 2)
+            decoded = base64.b64decode(
+                re.search(r'id="ron-version-src-MAIN"[^>]*>([^<]+)</script>', packed).group(1).strip()
+            ).decode("utf-8")
+            ld_json = re.search(r'<script type="application/ld\+json">([\s\S]*?)</script>', decoded).group(1)
+            self.assertIn('"./assets/shared.png"', ld_json)
+            reg = json.loads(re.search(r"window\.__REGISTRY__ = (\{.*?\});", decoded).group(1))
+            self.assertTrue(reg["shared"].startswith("__RR_ASSET_"))
+            self.assertTrue(reg["jsOnly"].startswith("__RR_ASSET_"))
+            self.assertEqual(reg["jsOnly"], reg["escaped"])
+            self.assertEqual(reg["remote"], "https://example.com/a.png")
+            self.assertEqual(reg["missing"], "./assets/nope.png")
 
 
 if __name__ == "__main__":

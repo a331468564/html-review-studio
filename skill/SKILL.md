@@ -3,11 +3,22 @@ name: html-review-studio
 description: Use when packaging any local HTML page or multi-version A/B/C prototype into a standalone offline bilingual (EN/ZH) visual annotation HTML with Pin (P), Box Draw (B), Arrow Pointer (A), Desktop+Mobile Split Viewport with Sync Scroll, Similar-Element Batch Apply + Flash, Load Original Before->After Copy Rewrite, Reference Image Canvas Red-Pen Markup, Freeze Hover (F / 3s Timer), Quick Phrases, One-Click Annotated Screenshot PNG Export, exact CSS selector capture, and One-Click Save, or when extracting feedback and Playwright issue screenshots from a returned annotated HTML/JSON file. Triggers on "可标注 HTML", "批注版", "评审版", "打包审稿", "提取回传批注", "html-review-studio", "pack-review-html", "extract-review-feedback".
 ---
 
-# HTML Review Studio (v3.0)
+# HTML Review Studio (v3.1)
 
 Turn **any local HTML page** (single page or multi-version A/B/C prototype) into a **100% offline, single-file, bilingual (`EN / 中文`) interactive review HTML** — and extract exact DOM/CSS fix briefs plus annotated issue screenshots when reviewers send the annotated HTML back.
 
 All scripts live in the `scripts/` folder right alongside this `SKILL.md` (zero hardcoded absolute paths). On macOS/Linux use `python3` if `python` is unavailable.
+
+## What's New in v3.1
+- **Scroll-Synced Similar-Element Flash & Interactive Page Minimap**:
+  - `.rr-similar-flash` anchors normal-flow matches in document space (`position: absolute` on `#rr-similar-layer`) with automatic `position: fixed` live-sync fallback for sticky/fixed/overflow containers, keeping highlights locked to DOM elements while scrolling (`<= 0.05px` measured drift).
+  - Triggering similar-element preview or locating an annotation with `applyToSimilar` opens a translucent right-edge **Page Minimap** showing match count (`同类 N 处` / `N similar`), live viewport band, distinct primary (rose/gold) vs sibling (cyan) ticks with anti-collision spacing, hover tooltips, click-to-jump with pulse, pin keep-open (`📌`), and close (`×`).
+- **Collapsible & Auto-Shrinking Top Studio Chrome (`H` / `自动收起`)**:
+  - Wraps `.rr-topbar` + `.rr-vbar` + `.rr-subbar` inside `.rr-chrome-wrap` with manual collapse (`▲ 收起` / `Hide Bar` button or `H` shortcut) expanding the preview stage to 100% height (`+130px` at 1440×900 / 1280×800, `+197px` at 1000×800) with a slim flush top-center restore notch and `10px` hover-reveal strip.
+  - Toggleable **Auto-Hide** (default ON, persisted in `localStorage`) collapses only in **Browse (`V`)** mode when scrolling down past `140px` (never during `Pin`/`Box`/`Arrow`, frozen hover, or open modals), and restores on scroll-to-top (`< 48px`), pointer hover at top edge, `H`, or switching to an annotation tool.
+- **Inline `<script>` Local Asset Inlining (`pack-review-html.py`)**:
+  - Automatically scans quoted local relative asset paths (e.g. `./assets/*.webp`) inside inline `<script>` / JSON data registries (skipping `type="application/ld+json"`, remote URLs, and missing files), deduplicates them via `AssetRegistry`, and hydrates them cleanly inside offline `srcdoc` previews.
+- **Extended Host/QA API (`window.RON_REVIEW_KIT`)**: Adds `setChromeCollapsed`, `setChromeAutoHide`, `flashSimilarElements`, and `clearSimilarFlash`.
 
 ## What's New in v3.0
 - **Desktop + Mobile (390px) Split-Viewport Review (`Split` / `双屏`)**: Inspect desktop and exact 390px mobile side-by-side with optional synchronized vertical scrolling (`Sync Scroll`). Annotate directly on either pane with automatic `viewport` (`desktop` / `390px`) and measured `viewportWidth` / `viewportHeight` capture.

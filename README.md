@@ -1,4 +1,4 @@
-# HTML Review Studio v3.0
+# HTML Review Studio v3.1
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Zero Runtime Dependencies](https://img.shields.io/badge/Runtime%20Dependencies-Zero-22c55e.svg)](#quick-start)
@@ -20,13 +20,16 @@ Most web annotation tools either require a React dev server & source instrumenta
 - **Solves Real-World Review Pain Points**:
   - **Desktop + Mobile (390px) Split-Viewport Review (`Split`)**: Inspect desktop and exact `390px` mobile side-by-side with optional synchronized scrolling (`Sync Scroll`), annotating directly on either pane.
   - **Freeze Hover Menus (`F` / `3s Timer`)**: Lock CSS `:hover` dropdowns and JS mega-menus open so you can drop pins or draw boxes inside them — and automatically replay the frozen hover chain on Locate.
-  - **Apply to Similar Elements + Visual Flash**: Automatically detects matching elements across the page (semantic classes, cards, table columns) and flashes them for 1.2s so reviewers can visually verify batch changes.
+  - **Apply to Similar Elements + Scroll-Synced Flash & Interactive Minimap**: Automatically detects matching elements across the page (semantic classes, cards, table columns), anchors highlight overlays in document space (with automatic `position: fixed` live sync for sticky/overflow containers) so boxes never detach during scrolling, and opens a compact right-edge **Page Minimap** with live viewport band, primary/sibling ticks, anti-collision spacing, tooltips, click-to-jump, and keep-open pin.
+  - **Collapsible & Auto-Shrinking Top Chrome (`H` / `Auto-Hide`)**: Smoothly collapses the top toolbar, scrollable version strip, and viewport sub-bar to `0px` with a flush top-center restore notch and `10px` hover-reveal strip. Auto-Hide (default ON, persisted in `localStorage`) only triggers in Browse (`V`) mode when scrolling down past `140px`.
+  - **Horizontally Scrollable Multi-Version Strip**: Handles 5–20+ prototype versions cleanly with `1 / N` counter, `‹` / `›` navigation buttons, wheel-to-horizontal-scroll, edge fades, and active-tab auto-scroll.
+  - **Inline `<script>` Local Asset Inlining**: `pack-review-html.py` automatically scans quoted local relative asset paths (e.g. `./assets/*.webp`) inside inline `<script>` / JSON data registries (skipping `application/ld+json`), deduplicating them via `AssetRegistry` for offline `srcdoc` hydration.
   - **One-Click Load Original (`Before → After`)**: Pull the clicked element's text directly into an inline rewrite box to deliver unambiguous copy replacements.
   - **Lightweight Arrow Annotations (`A`) + Native Canvas Reference Image Markup**: Drag arrows from source to target (`meta → targetMeta`), and draw red-pen strokes, circles, and arrows directly on pasted/uploaded reference screenshots (compressed to compact WebP).
 
 ---
 
-## Visual Tour (v3.0)
+## Visual Tour (v3.1)
 
 ### 1. Desktop + Mobile (390px) Split-Viewport Review & Dual-Pane Annotation
 ![Split Viewport Review](docs/screenshots/01-split-viewport.png)
@@ -108,6 +111,7 @@ Then simply ask your agent:
 | `A` | **Arrow** mode (drag from source element to target element, records dual locators) |
 | `F` | **Freeze / Unfreeze Hover** (lock open CSS `:hover` or JS dropdowns, or click `3s Timer`) |
 | `C` | Collapse / expand the right feedback sidebar |
+| `H` | Collapse / expand the top studio toolbar (`Auto-Hide` toggleable in toolbar) |
 | `Ctrl/Cmd + Enter` | Save current annotation inside the composer modal |
 | `Esc` | Stepwise close markup modal → composer → cancel timer → unfreeze hover → Browse mode |
 
@@ -115,7 +119,7 @@ Then simply ask your agent:
 
 ## Host Bridge & Programmatic API
 
-HTML Review Studio runs 100% offline by default, and optionally supports live server sync via `window.RON_REVIEW_BRIDGE` (`onReady`, `onAnnotationsChange`, `exportScreenshots`, `uploadAttachment`). Public runtime helpers are exposed on `window.HTML_REVIEW_STUDIO` (alias of `window.RON_REVIEW_KIT`).
+HTML Review Studio runs 100% offline by default, and optionally supports live server sync via `window.RON_REVIEW_BRIDGE` (`onReady`, `onAnnotationsChange`, `exportScreenshots`, `uploadAttachment`). Public runtime helpers are exposed on `window.HTML_REVIEW_STUDIO` (alias of `window.RON_REVIEW_KIT`), including `setChromeCollapsed`, `setChromeAutoHide`, `flashSimilarElements`, and `clearSimilarFlash`.
 
 ---
 

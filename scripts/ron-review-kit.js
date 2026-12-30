@@ -1,7 +1,7 @@
 /* ==========================================================================
- * HTML Review Studio Engine v3.0 — Universal Offline & Live Visual Annotation
+ * HTML Review Studio Engine v3.1 — Universal Offline & Live Visual Annotation
  * Zero Dependencies · Bilingual (EN / 中文) · Offline file:// + Host Bridge
- * Split Viewport · Similar Elements · Before/After Rewrite · Arrow & Markup
+ * Scroll-Sync Flash · Minimap · Auto-Hide Chrome · Split Viewport · Markup
  * ========================================================================== */
 'use strict';
 
@@ -84,6 +84,18 @@
       btnMatrix: 'Compare Matrix',
       btnGuide: '? Guide',
       btnComments: 'Comments',
+      autoHideBtn: 'Auto-Hide',
+      hideChromeBtn: 'Hide Bar',
+      showChromeBtn: 'Show Bar',
+      autoHideTipOn: 'Auto-hide toolbar on scroll: ON (click to disable)',
+      autoHideTipOff: 'Auto-hide toolbar on scroll: OFF (click to enable)',
+      minimapCount: (n) => `${n} similar`,
+      minimapPinTip: 'Keep similar highlights visible',
+      minimapUnpinTip: 'Unpin highlights',
+      minimapCloseTip: 'Close minimap',
+      minimapPrimaryTag: 'primary',
+      tAutoHideOn: 'Auto-hide top bar ON (scroll down in Browse mode to collapse).',
+      tAutoHideOff: 'Auto-hide top bar OFF (use H or ▲ button anytime).',
       hideSidebar: 'Hide',
       edgeTabLabel: 'Comments',
       frozenPrefix: 'HOVER FROZEN:',
@@ -232,6 +244,18 @@
       btnMatrix: '版本对比表',
       btnGuide: '? 使用指南',
       btnComments: '批注栏',
+      autoHideBtn: '自动收起',
+      hideChromeBtn: '收起',
+      showChromeBtn: '展开工具栏',
+      autoHideTipOn: '滚动时自动收起顶栏：已开启（点击关闭）',
+      autoHideTipOff: '滚动时自动收起顶栏：已关闭（点击开启）',
+      minimapCount: (n) => `同类 ${n} 处`,
+      minimapPinTip: '常亮保持同类元素高亮',
+      minimapUnpinTip: '取消常亮高亮',
+      minimapCloseTip: '关闭定位导航条',
+      minimapPrimaryTag: '当前批注',
+      tAutoHideOn: '已开启自动收起顶栏（浏览模式下滑即收起，上滑或按 H 恢复）。',
+      tAutoHideOff: '已关闭自动收起顶栏（可随时按 H 或点击 ▲ 收起）。',
       hideSidebar: '收起',
       edgeTabLabel: '批注栏',
       frozenPrefix: '已定格悬浮：',
@@ -448,10 +472,24 @@
     .rr-locate-flash { position: fixed; pointer-events: none; z-index: 2147483647; border-radius: 5px; animation: rrPulseRing 0.9s ease-out 3; }
     @keyframes rrSimilarFlash {
       0% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0.85), inset 0 0 0 2.5px #0284c7; background: rgba(56, 189, 248, 0.22); opacity: 1; }
-      75% { box-shadow: 0 0 0 10px rgba(2, 132, 199, 0), inset 0 0 0 2.5px #c58b46; background: rgba(197, 139, 70, 0.14); opacity: 1; }
-      100% { box-shadow: 0 0 0 0 rgba(2, 132, 199, 0), inset 0 0 0 2px #c58b46; background: rgba(197, 139, 70, 0); opacity: 0; }
+      45% { box-shadow: 0 0 0 8px rgba(2, 132, 199, 0), inset 0 0 0 2.5px #0284c7; background: rgba(56, 189, 248, 0.14); opacity: 1; }
+      88% { box-shadow: 0 0 0 0 rgba(197, 139, 70, 0), inset 0 0 0 2.5px #c58b46; background: rgba(197, 139, 70, 0.12); opacity: 1; }
+      100% { box-shadow: 0 0 0 0 rgba(197, 139, 70, 0), inset 0 0 0 2px #c58b46; background: rgba(197, 139, 70, 0); opacity: 0; }
     }
-    .rr-similar-flash { position: fixed; pointer-events: none; z-index: 2147483646; border-radius: 5px; border: 2px dashed #0284c7; animation: rrSimilarFlash 1.2s ease-out forwards; }
+    @keyframes rrSimilarFlashPrimary {
+      0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.9), inset 0 0 0 3px #e11d48; background: rgba(225, 29, 72, 0.18); opacity: 1; }
+      50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0), inset 0 0 0 3px #c58b46; background: rgba(230, 191, 124, 0.16); opacity: 1; }
+      88% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0), inset 0 0 0 3px #e11d48; background: rgba(225, 29, 72, 0.12); opacity: 1; }
+      100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0), inset 0 0 0 2px #e11d48; background: rgba(225, 29, 72, 0); opacity: 0; }
+    }
+    #rr-similar-layer { position: absolute; top: 0; left: 0; width: 0; height: 0; overflow: visible; pointer-events: none; z-index: 2147483646; }
+    #rr-similar-fixed-layer { position: fixed; inset: 0; pointer-events: none; z-index: 2147483646; }
+    .rr-similar-flash { position: absolute; pointer-events: none; z-index: 2147483646; border-radius: 5px; border: 2px dashed #0284c7; animation: rrSimilarFlash 2.6s ease-out forwards; }
+    .rr-similar-flash.is-fixed-anchor { position: fixed; }
+    .rr-similar-flash.is-primary { border: 2.5px solid #e11d48; box-shadow: inset 0 0 0 1px #f6e2b3; animation: rrSimilarFlashPrimary 2.6s ease-out forwards; }
+    .rr-similar-flash.is-focus { border: 2.5px solid #e6bf7c; box-shadow: 0 0 0 3px rgba(230, 191, 124, 0.55), inset 0 0 0 2px #081d2e; }
+    .rr-similar-flash.is-pinned { animation: none !important; opacity: 1 !important; background: rgba(56, 189, 248, 0.13); box-shadow: inset 0 0 0 2px #0284c7; }
+    .rr-similar-flash.is-primary.is-pinned { background: rgba(225, 29, 72, 0.14); box-shadow: inset 0 0 0 2.5px #e11d48, 0 0 0 2px rgba(246, 226, 179, 0.85); }
   `;
 
   /* ------------------------------------------------------------------------
@@ -786,23 +824,296 @@
     return out;
   }
 
-  function flashSimilarElements(doc, similarList) {
-    if (!doc || !Array.isArray(similarList) || !similarList.length) return 0;
-    doc.querySelectorAll('.rr-similar-flash').forEach(n => n.remove());
-    const win = doc.defaultView || window;
-    let flashed = 0;
-    for (const item of similarList) {
-      const el = item?.selector ? safeQuerySelector(doc, item.selector) : null;
-      if (!el || !isElementVisible(el, win)) continue;
-      const r = el.getBoundingClientRect();
-      const box = doc.createElement('div');
-      box.className = 'rr-similar-flash';
-      box.style.cssText = `left:${r.left - 2}px;top:${r.top - 2}px;width:${r.width + 4}px;height:${r.height + 4}px;`;
-      doc.body.appendChild(box);
-      flashed++;
-      setTimeout(() => box.remove(), 1260);
+  const SIMILAR_FLASH_DURATION_MS = 2650;
+  const MINIMAP_IDLE_HIDE_MS = 12000;
+  const similarDocSessions = new WeakMap();
+
+  function formatMatchChipLabel(entry, idx, ctx) {
+    const tag = entry.tag || entry.el?.tagName?.toLowerCase() || 'el';
+    const cls = entry.el ? cleanClasses(entry.el).slice(0, 1) : [];
+    const tagStr = cls.length ? `${tag}.${cls[0]}` : tag;
+    const prefix = entry.isPrimary ? `★ ${ctx ? tr(ctx, 'minimapPrimaryTag') : 'primary'}` : `#${idx + 1}`;
+    const snippet = (entry.text || '').trim().slice(0, 28);
+    return `${prefix} · ${tagStr}${snippet ? ' — ' + snippet : ''}`;
+  }
+
+  function collectSimilarEntries(doc, win, similarList, primarySelector, primaryMeta) {
+    const entries = [];
+    const seen = new Set();
+    if (primarySelector) {
+      const pEl = safeQuerySelector(doc, primarySelector);
+      if (pEl && isElementVisible(pEl, win)) {
+        seen.add(pEl);
+        entries.push({
+          el: pEl,
+          selector: primarySelector,
+          tag: primaryMeta?.tag || pEl.tagName.toLowerCase(),
+          text: primaryMeta?.textSnippet || extractElementText(pEl).slice(0, 60),
+          isPrimary: true
+        });
+      }
     }
-    return flashed;
+    for (const item of similarList || []) {
+      const el = item?.selector ? safeQuerySelector(doc, item.selector) : null;
+      if (!el || seen.has(el) || !isElementVisible(el, win)) continue;
+      seen.add(el);
+      entries.push({
+        el,
+        selector: item.selector,
+        tag: item.tag || el.tagName.toLowerCase(),
+        text: item.text || extractElementText(el).slice(0, 60),
+        isPrimary: false
+      });
+    }
+    return entries;
+  }
+
+  function needsFixedSimilarAnchor(el, win) {
+    for (let cur = el; cur && cur.nodeType === 1 && cur !== el.ownerDocument?.body && cur !== el.ownerDocument?.documentElement; cur = cur.parentElement) {
+      const st = win.getComputedStyle(cur);
+      if (st.position === 'fixed' || st.position === 'sticky') return true;
+      if (cur !== el && /(auto|scroll)/.test(st.overflowY + ' ' + st.overflowX) && (cur.scrollHeight > cur.clientHeight + 2 || cur.scrollWidth > cur.clientWidth + 2)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function positionSimilarFlashBoxes(session) {
+    if (!session) return;
+    const { entries, win, layer } = session;
+    const layerRect = layer ? layer.getBoundingClientRect() : { left: 0, top: 0 };
+    for (const entry of entries) {
+      const box = entry.box;
+      if (!box) continue;
+      if (!entry.el?.isConnected || !isElementVisible(entry.el, win)) {
+        box.style.display = 'none';
+        continue;
+      }
+      const r = entry.el.getBoundingClientRect();
+      box.style.display = 'block';
+      if (entry.useFixed) {
+        box.style.left = `${(r.left - 2).toFixed(1)}px`;
+        box.style.top = `${(r.top - 2).toFixed(1)}px`;
+      } else {
+        box.style.left = `${(r.left - layerRect.left - 2).toFixed(1)}px`;
+        box.style.top = `${(r.top - layerRect.top - 2).toFixed(1)}px`;
+      }
+      box.style.width = `${(r.width + 4).toFixed(1)}px`;
+      box.style.height = `${(r.height + 4).toFixed(1)}px`;
+    }
+  }
+
+  function updateMinimapMetrics(ctx, session) {
+    const mm = ctx?.ui?.minimapEl;
+    if (!mm || mm.hidden || !session?.doc || !session?.win) return;
+    const { doc, win, entries } = session;
+    const docEl = doc.documentElement;
+    const docH = Math.max(docEl?.scrollHeight || 0, doc.body?.scrollHeight || 0, win.innerHeight || 1);
+    const vpH = Math.max(1, win.innerHeight || 1);
+    if (ctx.ui.minimapVpEl) {
+      const topPct = Math.max(0, Math.min(100, (win.scrollY / docH) * 100));
+      const hPct = Math.max(4, Math.min(100 - topPct, (vpH / docH) * 100));
+      ctx.ui.minimapVpEl.style.top = `${topPct.toFixed(2)}%`;
+      ctx.ui.minimapVpEl.style.height = `${hPct.toFixed(2)}%`;
+    }
+    const ticks = Array.from(ctx.ui.minimapTicksEl?.querySelectorAll('.rr-minimap-tick') || []);
+    const trackH = ctx.ui.minimapTrackEl?.clientHeight || 0;
+    const placed = [];
+    ticks.forEach((btn, i) => {
+      const ent = entries[i];
+      if (!ent?.el?.isConnected) return;
+      const r = ent.el.getBoundingClientRect();
+      const absY = r.top + win.scrollY;
+      const ratio = Math.max(0.005, Math.min(0.995, absY / docH));
+      placed.push({ btn, ratio, yPx: trackH > 0 ? ratio * trackH : 0 });
+    });
+    if (trackH > 0 && placed.length) {
+      const minGap = 6.5;
+      placed.sort((a, b) => a.yPx - b.yPx);
+      for (let i = 1; i < placed.length; i++) {
+        if (placed[i].yPx - placed[i - 1].yPx < minGap) {
+          placed[i].yPx = placed[i - 1].yPx + minGap;
+        }
+      }
+      const maxPx = Math.max(4, trackH - 4);
+      if (placed[placed.length - 1].yPx > maxPx) {
+        placed[placed.length - 1].yPx = maxPx;
+        for (let i = placed.length - 2; i >= 0; i--) {
+          if (placed[i + 1].yPx - placed[i].yPx < minGap) {
+            placed[i].yPx = Math.max(4, placed[i + 1].yPx - minGap);
+          }
+        }
+      }
+      placed.forEach(({ btn, yPx }) => { btn.style.top = `${yPx.toFixed(1)}px`; });
+    } else {
+      placed.forEach(({ btn, ratio }) => { btn.style.top = `${(ratio * 100).toFixed(2)}%`; });
+    }
+  }
+
+  function clearSimilarBoxesOnly(session) {
+    if (!session) return;
+    clearTimeout(session.flashTimer);
+    session.flashTimer = null;
+    if (session.layer?.parentNode) session.layer.remove();
+    if (session.fixedLayer?.parentNode) session.fixedLayer.remove();
+    session.layer = null;
+    session.fixedLayer = null;
+    session.entries.forEach(e => { e.box = null; });
+  }
+
+  function clearSimilarFlash(doc, ctx) {
+    if (!doc) return;
+    const session = similarDocSessions.get(doc);
+    if (session) {
+      clearTimeout(session.flashTimer);
+      clearTimeout(session.minimapTimer);
+      if (session.win) {
+        session.win.removeEventListener('scroll', session.onSync);
+        session.win.removeEventListener('resize', session.onSync);
+      }
+      doc.removeEventListener('scroll', session.onSync, true);
+      if (session.layer?.parentNode) session.layer.remove();
+      if (session.fixedLayer?.parentNode) session.fixedLayer.remove();
+      similarDocSessions.delete(doc);
+    }
+    doc.querySelectorAll('#rr-similar-layer, #rr-similar-fixed-layer, .rr-similar-flash').forEach(n => n.remove());
+    if (ctx?.ui?.minimapEl) {
+      if (!ctx.activeMinimapSession || ctx.activeMinimapSession.doc === doc) {
+        ctx.ui.minimapEl.hidden = true;
+        if (ctx.ui.minimapTipEl) ctx.ui.minimapTipEl.hidden = true;
+        ctx.activeMinimapSession = null;
+      }
+    }
+  }
+
+  function spawnSimilarBoxes(doc, win, session, focusIdx) {
+    clearSimilarBoxesOnly(session);
+    const layer = doc.createElement('div');
+    layer.id = 'rr-similar-layer';
+    doc.body.appendChild(layer);
+    session.layer = layer;
+    let fixedLayer = null;
+    session.entries.forEach((ent, i) => {
+      ent.useFixed = needsFixedSimilarAnchor(ent.el, win);
+      const box = doc.createElement('div');
+      box.className = 'rr-similar-flash'
+        + (ent.useFixed ? ' is-fixed-anchor' : '')
+        + (ent.isPrimary ? ' is-primary' : '')
+        + (focusIdx === i ? ' is-focus' : '')
+        + (session.pinned ? ' is-pinned' : '');
+      box.dataset.rrSimIdx = String(i);
+      if (ent.useFixed) {
+        if (!fixedLayer) {
+          fixedLayer = doc.createElement('div');
+          fixedLayer.id = 'rr-similar-fixed-layer';
+          doc.body.appendChild(fixedLayer);
+          session.fixedLayer = fixedLayer;
+        }
+        fixedLayer.appendChild(box);
+      } else {
+        layer.appendChild(box);
+      }
+      ent.box = box;
+    });
+    positionSimilarFlashBoxes(session);
+    if (!session.pinned) {
+      session.flashTimer = setTimeout(() => {
+        if (!session.pinned) clearSimilarBoxesOnly(session);
+      }, SIMILAR_FLASH_DURATION_MS);
+    }
+  }
+
+  function scheduleMinimapIdleHide(ctx, session) {
+    clearTimeout(session.minimapTimer);
+    if (session.pinned) return;
+    session.minimapTimer = setTimeout(() => {
+      if (!session.pinned) clearSimilarFlash(session.doc, ctx);
+    }, MINIMAP_IDLE_HIDE_MS);
+  }
+
+  function updateMinimapPinUI(ctx, pinned) {
+    const pinBtn = ctx?.ui?.minimapPinBtn;
+    if (!pinBtn) return;
+    pinBtn.classList.toggle('is-pinned', Boolean(pinned));
+    pinBtn.setAttribute('aria-pressed', pinned ? 'true' : 'false');
+    pinBtn.title = tr(ctx, pinned ? 'minimapUnpinTip' : 'minimapPinTip');
+  }
+
+  function renderMinimap(ctx, session) {
+    const mm = ctx?.ui?.minimapEl;
+    const ticksEl = ctx?.ui?.minimapTicksEl;
+    if (!mm || !ticksEl) return;
+    ctx.activeMinimapSession = session;
+    if (ctx.ui.minimapLabelEl) ctx.ui.minimapLabelEl.textContent = tr(ctx, 'minimapCount', session.entries.length);
+    if (ctx.ui.minimapCloseBtn) ctx.ui.minimapCloseBtn.title = tr(ctx, 'minimapCloseTip');
+    updateMinimapPinUI(ctx, session.pinned);
+    ticksEl.innerHTML = '';
+    const tipEl = ctx.ui.minimapTipEl;
+    if (tipEl) tipEl.hidden = true;
+
+    session.entries.forEach((ent, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rr-minimap-tick' + (ent.isPrimary ? ' is-primary' : '');
+      const label = formatMatchChipLabel(ent, idx, ctx);
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+      btn.dataset.mmIdx = String(idx);
+      btn.addEventListener('mouseenter', () => {
+        if (!tipEl) return;
+        tipEl.textContent = label;
+        tipEl.style.top = `${btn.offsetTop + (ctx.ui.minimapTrackEl?.offsetTop || 0) + 5}px`;
+        tipEl.hidden = false;
+      });
+      btn.addEventListener('mouseleave', () => { if (tipEl) tipEl.hidden = true; });
+      btn.addEventListener('click', () => {
+        if (!ent.el?.isConnected) return;
+        ticksEl.querySelectorAll('.rr-minimap-tick').forEach((t, ti) => t.classList.toggle('is-focus', ti === idx));
+        ent.el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        spawnSimilarBoxes(session.doc, session.win, session, idx);
+        scheduleMinimapIdleHide(ctx, session);
+        setTimeout(() => {
+          positionSimilarFlashBoxes(session);
+          updateMinimapMetrics(ctx, session);
+        }, 160);
+      });
+      ticksEl.appendChild(btn);
+    });
+    mm.hidden = false;
+    updateMinimapMetrics(ctx, session);
+    scheduleMinimapIdleHide(ctx, session);
+  }
+
+  function flashSimilarElements(doc, similarList, opts) {
+    if (!doc || !Array.isArray(similarList) || !similarList.length) return 0;
+    const ctx = opts?.ctx || null;
+    clearSimilarFlash(doc, ctx);
+    const win = doc.defaultView || window;
+    const entries = collectSimilarEntries(doc, win, similarList, opts?.primarySelector, opts?.primaryMeta);
+    if (!entries.length) return 0;
+
+    const session = {
+      doc,
+      win,
+      entries,
+      layer: null,
+      fixedLayer: null,
+      pinned: Boolean(opts?.pinned),
+      flashTimer: null,
+      minimapTimer: null,
+      onSync: () => {
+        positionSimilarFlashBoxes(session);
+        if (ctx) updateMinimapMetrics(ctx, session);
+      }
+    };
+    similarDocSessions.set(doc, session);
+    spawnSimilarBoxes(doc, win, session, -1);
+    win.addEventListener('scroll', session.onSync, { passive: true });
+    doc.addEventListener('scroll', session.onSync, { passive: true, capture: true });
+    win.addEventListener('resize', session.onSync, { passive: true });
+    if (ctx) renderMinimap(ctx, session);
+    return entries.length;
   }
 
   /* ------------------------------------------------------------------------
@@ -1296,10 +1607,16 @@
     const el = ctx.ui.versionDescEl;
     if (!el) return;
     const vLabel = pickField(ctx, ver, 'label', 'labelZh');
+    const vBadge = pickField(ctx, ver, 'badge', 'badgeZh');
     const vDesc = pickField(ctx, ver, 'desc', 'descZh');
     const vChips = (ctx.state.lang === 'zh' && ver.chipsZh) ? ver.chipsZh : (ver.chips || []);
+    const fullTip = [vLabel, vBadge, vDesc].filter(Boolean).join(' · ');
     el.innerHTML = `
-      <div><strong>${esc(vLabel)}</strong> — ${esc(vDesc)}</div>
+      <div class="rr-desc-main" title="${esc(fullTip)}">
+        <strong class="rr-desc-title">${esc(vLabel)}</strong>
+        ${vBadge ? `<span class="rr-sub-badge">${esc(vBadge)}</span>` : ''}
+        ${vDesc ? `<span class="rr-desc-note">· ${esc(vDesc)}</span>` : ''}
+      </div>
       <div class="rr-desc-chips">${vChips.map(c => `<span class="rr-dchip">${esc(c)}</span>`).join('')}</div>
     `;
   }
@@ -1308,11 +1625,116 @@
     ctx.state.sidebarCollapsed = Boolean(collapsed);
     ctx.ui.sidebarEl?.classList.toggle('is-collapsed', ctx.state.sidebarCollapsed);
     ctx.ui.edgeTabEl?.classList.toggle('is-visible', ctx.state.sidebarCollapsed);
+    ctx.ui.stageEl?.classList.toggle('is-sb-collapsed', ctx.state.sidebarCollapsed);
     ctx.ui.toggleSidebarBtn?.classList.toggle('is-active', !ctx.state.sidebarCollapsed);
     if (savePref) {
       try { localStorage.setItem(ctx.projectKey + '_sb_collapsed', ctx.state.sidebarCollapsed ? '1' : '0'); } catch (_) {}
     }
     setTimeout(() => renderMarkers(ctx), 270);
+  }
+
+  /* ------------------------------------------------------------------------
+   * Collapsible & Auto-Shrinking Top Studio Chrome
+   * ------------------------------------------------------------------------ */
+  const MODE_ICONS = { browse: '▶', pin: '⌖', box: '▢', arrow: '↗' };
+
+  function isAnyStudioModalOpen(ctx) {
+    return Boolean(
+      ctx.ui.composerModal?.classList.contains('is-open')
+      || ctx.ui.markupModal?.classList.contains('is-open')
+      || ctx.ui.helpModal?.classList.contains('is-open')
+      || ctx.ui.matrixModal?.classList.contains('is-open')
+    );
+  }
+
+  function updateAutoHideBtnUI(ctx) {
+    const btn = ctx.ui.autoHideBtn;
+    if (!btn) return;
+    const on = Boolean(ctx.state.chromeAutoHide);
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.title = tr(ctx, on ? 'autoHideTipOn' : 'autoHideTipOff');
+  }
+
+  function updateChromeRestorePill(ctx) {
+    if (!ctx.ui.chromePillEl) return;
+    const ver = getVersionObj(ctx, ctx.state.version);
+    const verShort = pickField(ctx, ver, 'short', 'shortZh') || ver.id || '';
+    if (ctx.ui.pillVerEl) ctx.ui.pillVerEl.textContent = verShort;
+    if (ctx.ui.pillToolEl) ctx.ui.pillToolEl.textContent = MODE_ICONS[ctx.state.mode] || '▶';
+    if (ctx.ui.pillCountEl) {
+      const openCnt = ctx.state.annotations.filter(a => a.status !== 'resolved').length;
+      ctx.ui.pillCountEl.textContent = String(openCnt);
+    }
+  }
+
+  function setChromeCollapsed(ctx, collapsed, reason) {
+    const next = Boolean(collapsed);
+    if (next === ctx.state.chromeCollapsed) {
+      if (next && reason === 'manual') ctx.state.chromeCollapsedByAuto = false;
+      return;
+    }
+    ctx.state.chromeCollapsed = next;
+    ctx.state.chromeCollapsedByAuto = next && reason === 'auto';
+    ctx.chromeTransitionUntil = Date.now() + 360;
+    ctx.ui.chromeWrapEl?.classList.toggle('is-collapsed', next);
+    ctx.ui.chromePillEl?.classList.toggle('is-visible', next);
+    ctx.ui.topRevealStripEl?.classList.toggle('is-active', next);
+    updateChromeRestorePill(ctx);
+    if (!next) {
+      for (const pane of [ctx.panes?.primary, ctx.panes?.mobile]) {
+        if (pane) pane.downScrollAccum = 0;
+      }
+      requestAnimationFrame(() => updateVersionTabsOverflow(ctx));
+      setTimeout(() => updateVersionTabsOverflow(ctx), 280);
+    }
+    setTimeout(() => renderMarkers(ctx), 260);
+  }
+
+  function setChromeAutoHide(ctx, enabled, announce) {
+    ctx.state.chromeAutoHide = Boolean(enabled);
+    if (!ctx.config?.ui?.disableLocalStorage) {
+      try { localStorage.setItem(ctx.projectKey + '_chrome_autohide', ctx.state.chromeAutoHide ? '1' : '0'); } catch (_) {}
+    }
+    updateAutoHideBtnUI(ctx);
+    if (!ctx.state.chromeAutoHide && ctx.state.chromeCollapsed && ctx.state.chromeCollapsedByAuto) {
+      setChromeCollapsed(ctx, false, 'manual');
+    }
+    if (announce) showToast(ctx, tr(ctx, ctx.state.chromeAutoHide ? 'tAutoHideOn' : 'tAutoHideOff'), 'info');
+  }
+
+  function handlePaneAutoHideScroll(ctx, pane) {
+    if (!pane?.win || Date.now() < (ctx.chromeTransitionUntil || 0)) return;
+    const y = Math.max(0, pane.win.scrollY || 0);
+    const prevY = typeof pane.lastScrollY === 'number' ? pane.lastScrollY : y;
+    const delta = y - prevY;
+    pane.lastScrollY = y;
+
+    if (y < 48) {
+      pane.downScrollAccum = 0;
+      if (ctx.state.chromeCollapsed && ctx.state.chromeCollapsedByAuto) {
+        setChromeCollapsed(ctx, false, 'auto');
+      }
+      return;
+    }
+    if (!ctx.state.chromeAutoHide || ctx.state.chromeCollapsed) return;
+    if (ctx.state.mode !== 'browse' || ctx.state.frozen || isAnyStudioModalOpen(ctx)) {
+      pane.downScrollAccum = 0;
+      return;
+    }
+    if (y <= 140) {
+      pane.downScrollAccum = 0;
+      return;
+    }
+    if (delta > 0) {
+      pane.downScrollAccum = (pane.downScrollAccum || 0) + delta;
+      if (pane.downScrollAccum > 40) {
+        pane.downScrollAccum = 0;
+        setChromeCollapsed(ctx, true, 'auto');
+      }
+    } else if (delta < -10) {
+      pane.downScrollAccum = 0;
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -1341,7 +1763,9 @@
       nestRecoverTimes: [],
       recoveringSeq: 0,
       recoverStartedAt: 0,
-      pendingRecoverHash: ''
+      pendingRecoverHash: '',
+      lastScrollY: 0,
+      downScrollAccum: 0
     };
   }
 
@@ -1474,6 +1898,10 @@
     document.querySelectorAll('[data-rr-mode]').forEach(btn => {
       btn.classList.toggle('is-active', btn.dataset.rrMode === newMode);
     });
+    if (newMode !== 'browse' && ctx.state.chromeCollapsed) {
+      setChromeCollapsed(ctx, false, 'tool');
+    }
+    updateChromeRestorePill(ctx);
     for (const pane of getLivePanes(ctx)) {
       const doc = ensurePaneWired(ctx, pane) || pane.doc;
       if (doc && doc.body) {
@@ -1550,6 +1978,7 @@
   }
 
   function freezeCurrentHover(ctx, autoSwitchToPin, fromButtonClick) {
+    if (ctx.state.chromeCollapsed) setChromeCollapsed(ctx, false, 'tool');
     const pane = getActivePane(ctx);
     ensurePaneWired(ctx, pane);
     const { doc, win } = pane;
@@ -1980,6 +2409,7 @@
     win.addEventListener('scroll', () => {
       syncOverlay();
       syncScrollBetweenPanes(ctx, pane);
+      handlePaneAutoHideScroll(ctx, pane);
     }, { passive: true });
     doc.addEventListener('scroll', syncOverlay, { passive: true, capture: true });
     win.addEventListener('resize', () => {
@@ -2228,7 +2658,11 @@
           renderPaneMarkers(ctx, pane);
           flashLocatedTarget(pane, ann, targetEl);
           if (ann.applyToSimilar && ann.meta?.similarElements?.length) {
-            flashSimilarElements(doc, ann.meta.similarElements);
+            flashSimilarElements(doc, ann.meta.similarElements, {
+              ctx,
+              primarySelector: ann.meta.cssSelector,
+              primaryMeta: ann.meta
+            });
           }
           const tagLbl = `${ann.meta.tag}${ann.meta.classes.length ? '.' + ann.meta.classes[0] : ''}`;
           showToast(ctx, tr(ctx, 'tLocated', ann.num, tagLbl, ann.meta.section), 'ok');
@@ -2889,6 +3323,7 @@
     if (ctx.ui.countBadgeEl) ctx.ui.countBadgeEl.textContent = `${openCount}/${total}`;
     if (ctx.ui.topCountEl) ctx.ui.topCountEl.textContent = String(total);
     if (ctx.ui.edgeCountEl) ctx.ui.edgeCountEl.textContent = String(total);
+    updateChromeRestorePill(ctx);
 
     const filtered = ctx.state.annotations.filter(a =>
       (ctx.state.filterVersion === 'all' || a.version === ctx.state.filterVersion) &&
@@ -3106,6 +3541,8 @@
     const tpl = document.getElementById('ron-version-src-' + verId);
     pane.expectSrcdoc = Boolean(tpl);
     pane.loadedVersion = verId;
+    pane.lastScrollY = 0;
+    pane.downScrollAccum = 0;
 
     const seq = ++pane.loadSeq;
     const handleLoad = () => {
@@ -3141,14 +3578,24 @@
   function loadVersion(ctx, verId, onReady) {
     cancelDelayedFreeze(ctx, false);
     cancelAllDrags(ctx);
+    clearSimilarFlash(ctx.panes?.primary?.doc, ctx);
+    clearSimilarFlash(ctx.panes?.mobile?.doc, ctx);
     ctx.state.version = verId;
     unfreezeHover(ctx, true);
     const ver = getVersionObj(ctx, verId);
 
     ctx.ui.versionTabsEl?.querySelectorAll('[data-ver]').forEach(b => {
-      b.classList.toggle('is-active', b.dataset.ver === verId);
+      const active = b.dataset.ver === verId;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      if (active) {
+        try { b.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); } catch (_) {}
+      }
     });
+    updateVersionBarCounter(ctx);
+    updateChromeRestorePill(ctx);
     renderVersionDescription(ctx, ver);
+    requestAnimationFrame(() => updateVersionTabsOverflow(ctx));
 
     if (ctx.state.viewport === 'split' && ctx.panes.mobile.frame) {
       let pending = 2;
@@ -3193,6 +3640,11 @@
     const clonedToast = clone.querySelector('#rrToast');
     if (clonedToast) clonedToast.textContent = '';
     clone.querySelectorAll('.is-open, .is-show').forEach(el => el.classList.remove('is-open', 'is-show'));
+    clone.querySelector('#rrChromeWrap')?.classList.remove('is-collapsed');
+    clone.querySelector('#rrChromeRestorePill')?.classList.remove('is-visible');
+    clone.querySelector('#rrTopRevealStrip')?.classList.remove('is-active');
+    const clonedMm = clone.querySelector('#rrMinimap');
+    if (clonedMm) clonedMm.setAttribute('hidden', '');
     clone.querySelectorAll('[data-rr-bridge-script]').forEach(el => el.remove());
     const clonedSync = clone.querySelector('#rrSyncStatus');
     if (clonedSync) { clonedSync.textContent = ''; clonedSync.classList.remove('is-visible'); }
@@ -3496,6 +3948,7 @@
     if (ctx.ui.matrixModal?.classList.contains('is-open')) { ctx.ui.matrixModal.classList.remove('is-open'); return; }
     if (cancelDelayedFreeze(ctx, true)) return;
     if (ctx.state.frozen) { unfreezeHover(ctx, false); return; }
+    if (ctx.activeMinimapSession) { clearSimilarFlash(ctx.activeMinimapSession.doc, ctx); return; }
     if (ctx.state.mode !== 'browse') setMode(ctx, 'browse');
   }
 
@@ -3512,25 +3965,93 @@
       b: () => setMode(ctx, 'box'),
       a: () => setMode(ctx, 'arrow'),
       c: () => setSidebarCollapsed(ctx, !ctx.state.sidebarCollapsed, true),
+      h: () => setChromeCollapsed(ctx, !ctx.state.chromeCollapsed, 'manual'),
       f: () => { e.preventDefault(); freezeCurrentHover(ctx, true, false); }
     };
     const fn = actions[(e.key || '').toLowerCase()];
     if (fn) fn();
   }
 
-  function renderVersionTabsUI(ctx) {
-    const el = ctx.ui.versionTabsEl;
+  function updateVersionBarCounter(ctx) {
+    const el = ctx.ui.versionCounterEl;
     if (!el) return;
     const versions = ctx.config.versions || [];
-    if (versions.length <= 1) { el.style.display = 'none'; return; }
+    const idx = Math.max(0, versions.findIndex(v => v.id === ctx.state.version));
+    el.textContent = `${idx + 1} / ${versions.length}`;
+  }
+
+  function updateVersionTabsOverflow(ctx) {
+    const el = ctx.ui.versionTabsEl;
+    const shell = ctx.ui.vtabsShellEl;
+    const prevBtn = ctx.ui.vtabPrevBtn;
+    const nextBtn = ctx.ui.vtabNextBtn;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const hasOverflow = maxScroll > 4;
+    const atLeft = el.scrollLeft <= 2;
+    const atRight = el.scrollLeft >= maxScroll - 2;
+    if (prevBtn) {
+      prevBtn.hidden = !hasOverflow;
+      prevBtn.disabled = atLeft;
+    }
+    if (nextBtn) {
+      nextBtn.hidden = !hasOverflow;
+      nextBtn.disabled = atRight;
+    }
+    if (shell) {
+      shell.classList.toggle('has-left', hasOverflow && !atLeft);
+      shell.classList.toggle('has-right', hasOverflow && !atRight);
+    }
+  }
+
+  function bindVersionTabsScrolling(ctx) {
+    const el = ctx.ui.versionTabsEl;
+    if (!el || el.dataset.rrScrollBound === '1') return;
+    el.dataset.rrScrollBound = '1';
+    el.addEventListener('scroll', () => updateVersionTabsOverflow(ctx), { passive: true });
+    el.addEventListener('wheel', (e) => {
+      if (el.scrollWidth <= el.clientWidth + 4) return;
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        el.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+    ctx.ui.vtabPrevBtn?.addEventListener('click', () => {
+      el.scrollBy({ left: -Math.max(220, Math.round(el.clientWidth * 0.6)), behavior: 'smooth' });
+    });
+    ctx.ui.vtabNextBtn?.addEventListener('click', () => {
+      el.scrollBy({ left: Math.max(220, Math.round(el.clientWidth * 0.6)), behavior: 'smooth' });
+    });
+    window.addEventListener('resize', () => updateVersionTabsOverflow(ctx), { passive: true });
+  }
+
+  function renderVersionTabsUI(ctx) {
+    const el = ctx.ui.versionTabsEl;
+    const bar = ctx.ui.versionBarEl;
+    if (!el) return;
+    const versions = ctx.config.versions || [];
+    if (versions.length <= 1) {
+      if (bar) bar.hidden = true;
+      el.style.display = 'none';
+      return;
+    }
+    if (bar) bar.hidden = false;
+    el.style.display = '';
     el.innerHTML = versions.map(v => {
       const shortLbl = pickField(ctx, v, 'short', 'shortZh');
       const badgeLbl = pickField(ctx, v, 'badge', 'badgeZh');
-      return `<button type="button" class="rr-vtab${v.id === ctx.state.version ? ' is-active' : ''}" data-ver="${esc(v.id)}">${esc(shortLbl)}${badgeLbl ? `<span class="rr-vbadge">${esc(badgeLbl)}</span>` : ''}</button>`;
+      const fullLbl = pickField(ctx, v, 'label', 'labelZh');
+      const fullDesc = pickField(ctx, v, 'desc', 'descZh');
+      const tip = [fullLbl || shortLbl, badgeLbl, fullDesc].filter(Boolean).join(' · ');
+      const active = v.id === ctx.state.version;
+      return `<button type="button" class="rr-vtab${active ? ' is-active' : ''}" role="tab" aria-selected="${active ? 'true' : 'false'}" data-ver="${esc(v.id)}" title="${esc(tip)}"><span class="rr-vtab-lbl">${esc(shortLbl)}</span>${badgeLbl ? `<span class="rr-vbadge">${esc(badgeLbl)}</span>` : ''}</button>`;
     }).join('');
     el.querySelectorAll('[data-ver]').forEach(btn => {
       btn.addEventListener('click', () => loadVersion(ctx, btn.dataset.ver));
     });
+    bindVersionTabsScrolling(ctx);
+    updateVersionBarCounter(ctx);
+    requestAnimationFrame(() => updateVersionTabsOverflow(ctx));
   }
 
   function updateStaticI18n(ctx) {
@@ -3655,6 +4176,9 @@
     renderVersionTabsUI(ctx);
     renderVersionDescription(ctx, getVersionObj(ctx, ctx.state.version));
     updateFreezeBtnUI(ctx);
+    updateAutoHideBtnUI(ctx);
+    updateChromeRestorePill(ctx);
+    if (ctx.activeMinimapSession) renderMinimap(ctx, ctx.activeMinimapSession);
     renderSidebar(ctx);
     renderMarkers(ctx);
     if (announce) showToast(ctx, tr(ctx, 'tLangSwitched'), 'info');
@@ -3773,10 +4297,19 @@
       attachInput.value = '';
     });
     ctx.ui.similarCheckbox?.addEventListener('change', () => {
-      if (!ctx.ui.similarCheckbox.checked || !ctx.pendingSimilar?.length) return;
       const paneId = ctx.pendingDraft?.draft?.paneId || ctx.state.activePaneId;
       const pane = getPane(ctx, paneId);
-      const count = flashSimilarElements(pane?.doc, ctx.pendingSimilar);
+      if (!ctx.ui.similarCheckbox.checked) {
+        if (pane?.doc && !ctx.activeMinimapSession?.pinned) clearSimilarFlash(pane.doc, ctx);
+        return;
+      }
+      if (!ctx.pendingSimilar?.length) return;
+      const src = ctx.pendingDraft?.existingAnn || ctx.pendingDraft?.draft;
+      const count = flashSimilarElements(pane?.doc, ctx.pendingSimilar, {
+        ctx,
+        primarySelector: src?.meta?.cssSelector,
+        primaryMeta: src?.meta
+      });
       if (count > 0) showToast(ctx, tr(ctx, 'tSimilarFlashed', count), 'info');
     });
   }
@@ -3795,6 +4328,36 @@
     onClickId('rrBtnSaveHtml', () => saveAnnotatedHtml(ctx));
     onClickId('rrBtnCopyBrief', () => copyText(ctx, buildDevMarkdownBrief(ctx), tr(ctx, 'tBriefCopied')));
     onClickId('rrBtnExportJson', () => exportJson(ctx));
+    onClickId('rrBtnCollapseChrome', () => setChromeCollapsed(ctx, !ctx.state.chromeCollapsed, 'manual'));
+    onClickId('rrBtnAutoHideChrome', () => setChromeAutoHide(ctx, !ctx.state.chromeAutoHide, true));
+    onClickId('rrPillExpandBtn', () => setChromeCollapsed(ctx, false, 'manual'));
+    ctx.ui.topRevealStripEl?.addEventListener('mouseenter', () => {
+      if (ctx.state.chromeCollapsed) setChromeCollapsed(ctx, false, 'hover');
+    });
+    ctx.ui.minimapCloseBtn?.addEventListener('click', () => {
+      if (ctx.activeMinimapSession) clearSimilarFlash(ctx.activeMinimapSession.doc, ctx);
+      else if (ctx.ui.minimapEl) ctx.ui.minimapEl.hidden = true;
+    });
+    ctx.ui.minimapPinBtn?.addEventListener('click', () => {
+      const sess = ctx.activeMinimapSession;
+      if (!sess) return;
+      sess.pinned = !sess.pinned;
+      updateMinimapPinUI(ctx, sess.pinned);
+      if (sess.pinned) {
+        clearTimeout(sess.flashTimer);
+        clearTimeout(sess.minimapTimer);
+        if (!sess.layer) spawnSimilarBoxes(sess.doc, sess.win, sess, -1);
+        else {
+          sess.layer.querySelectorAll('.rr-similar-flash').forEach(b => b.classList.add('is-pinned'));
+          sess.fixedLayer?.querySelectorAll('.rr-similar-flash').forEach(b => b.classList.add('is-pinned'));
+        }
+      } else {
+        sess.layer?.querySelectorAll('.rr-similar-flash').forEach(b => b.classList.remove('is-pinned'));
+        sess.fixedLayer?.querySelectorAll('.rr-similar-flash').forEach(b => b.classList.remove('is-pinned'));
+        sess.flashTimer = setTimeout(() => { if (!sess.pinned) clearSimilarBoxesOnly(sess); }, SIMILAR_FLASH_DURATION_MS);
+        scheduleMinimapIdleHide(ctx, sess);
+      }
+    });
     bindImportJson(ctx);
   }
 
@@ -3850,6 +4413,9 @@
       activePaneId: 'primary',
       reviewerName: embeddedPayload?.reviewerName || readStoredPref(projectKey, '_reviewer', disableLs) || '',
       sidebarCollapsed: readStoredPref(projectKey, '_sb_collapsed', disableLs) === '1',
+      chromeCollapsed: false,
+      chromeCollapsedByAuto: false,
+      chromeAutoHide: readStoredPref(projectKey, '_chrome_autohide', disableLs) !== '0',
       isDirty: false,
       overallNote: String(embeddedPayload?.overallNote ?? embeddedPayload?.overall_note ?? readStoredPref(projectKey, '_overall_note', disableLs) ?? ''),
       annotations: createInitialAnnotations(embeddedPayload, projectKey, categories, disableLs),
@@ -3918,6 +4484,16 @@
       notifyToast: (msg, tone) => showToast(ctx, msg, tone),
       setLang: (l) => applyLanguage(ctx, l, false),
       setSidebarCollapsed: (c, s) => setSidebarCollapsed(ctx, c, s),
+      setChromeCollapsed: (c, reason) => setChromeCollapsed(ctx, c, reason || 'manual'),
+      setChromeAutoHide: (on, announce) => setChromeAutoHide(ctx, on, announce),
+      flashSimilarElements: (similarList, opts) => {
+        const pane = opts?.paneId ? getPane(ctx, opts.paneId) : getActivePane(ctx);
+        return pane?.doc ? flashSimilarElements(pane.doc, similarList, { ...opts, ctx }) : 0;
+      },
+      clearSimilarFlash: () => {
+        clearSimilarFlash(ctx.panes?.primary?.doc, ctx);
+        clearSimilarFlash(ctx.panes?.mobile?.doc, ctx);
+      },
       setViewport: (vp) => setViewport(ctx, vp),
       setMode: (m) => setMode(ctx, m),
       loadVersion: (v, cb) => loadVersion(ctx, v, cb),
@@ -3941,9 +4517,32 @@
       frameMobile: byId('rrStageFrameMobile'),
       frameWrapMobile: byId('rrFrameWrapMobile'),
       stagePanes: byId('rrStagePanes'),
+      stageEl: byId('rrStage'),
+      chromeWrapEl: byId('rrChromeWrap'),
+      autoHideBtn: byId('rrBtnAutoHideChrome'),
+      collapseChromeBtn: byId('rrBtnCollapseChrome'),
+      chromePillEl: byId('rrChromeRestorePill'),
+      pillVerEl: byId('rrPillVer'),
+      pillToolEl: byId('rrPillTool'),
+      pillCountEl: byId('rrPillCount'),
+      pillExpandBtn: byId('rrPillExpandBtn'),
+      topRevealStripEl: byId('rrTopRevealStrip'),
+      minimapEl: byId('rrMinimap'),
+      minimapLabelEl: byId('rrMinimapLabel'),
+      minimapPinBtn: byId('rrMinimapPin'),
+      minimapCloseBtn: byId('rrMinimapClose'),
+      minimapTrackEl: byId('rrMinimapTrack'),
+      minimapVpEl: byId('rrMinimapVp'),
+      minimapTicksEl: byId('rrMinimapTicks'),
+      minimapTipEl: byId('rrMinimapTip'),
       paneDimPrimary: byId('rrPaneDimPrimary'),
       syncScrollWrap: byId('rrSyncScrollWrap'),
       syncScrollToggle: byId('rrSyncScrollToggle'),
+      versionBarEl: byId('rrVersionBar'),
+      versionCounterEl: byId('rrVersionCounter'),
+      vtabsShellEl: byId('rrVtabsShell'),
+      vtabPrevBtn: byId('rrVtabPrev'),
+      vtabNextBtn: byId('rrVtabNext'),
       versionTabsEl: byId('rrVersionTabs'),
       versionDescEl: byId('rrVersionDesc'),
       sidebarListEl: byId('rrSidebarList'),
@@ -4039,6 +4638,8 @@
       overallSaveTimer: null,
       overallPendingSync: false,
       pendingDraft: null,
+      activeMinimapSession: null,
+      chromeTransitionUntil: 0,
       state: createInitialState(config, embeddedPayload, projectKey, categories)
     };
 
