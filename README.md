@@ -1,4 +1,4 @@
-# HTML Review Studio v3.1
+# HTML Review Studio v3.2
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Zero Runtime Dependencies](https://img.shields.io/badge/Runtime%20Dependencies-Zero-22c55e.svg)](#quick-start)
@@ -18,8 +18,12 @@ Most web annotation tools either require a React dev server & source instrumenta
 - **100% Offline Single-File `.html`**: Zero server, zero login, zero browser extension, zero external CDN/runtime dependencies. Send one `.html` file over Slack, email, or chat — your reviewer double-clicks it on `file:///` and sends the saved `.html` straight back.
 - **Built for AI Coding Agents & Dev Teams**: Every annotation automatically captures the unique `cssSelector`, `xpath`, semantic `section` landmark, computed `color` / `backgroundColor`, **WCAG 2.1 contrast ratio**, measured `viewportWidth`, and optional Playwright annotated screenshots.
 - **Solves Real-World Review Pain Points**:
+  - **In-Place Offline Save (`Ctrl+S` / File System Access API)**: First save picks the target `.html` once and caches the file handle in memory; subsequent `Ctrl+S` or Save clicks overwrite the exact same file in place (zero `(1)(2)(3)` download clutter). `Shift+Click` Save forces Save As, with seamless download fallback on browsers without File System Access API.
+  - **4-Tier Anti-Drift DOM Anchor Locator (`anchorHints`)**: Automatically captures `nearestHeading`, `textPrefix`, and stable `attrSignature` (`id` / `data-testid` / `aria-label` / `name` / `href` / `src`) so pins, boxes, arrows, and Playwright screenshots survive DOM edits and `:nth-of-type` shifts across **L1 `cssSelector` → L2 `xpath` → L3 `attrSignature` → L4 semantic text+heading scoring**.
+  - **Hover + Animation / `<video>` Dual Freeze (`F` / `3s Timer`)**: Locks CSS `:hover` dropdowns and JS mega-menus open while pausing CSS animations, transitions, and playing `<video>` elements (exempting studio locate/similar flashes) — or press `F` directly to freeze moving banners/videos before annotating.
+  - **Privacy Mosaic Brush (`▦`) in Canvas Reference Markup**: Alongside red pen, circle, and arrow tools, drag rectangles to pixelate sensitive emails, prices, or PII with full multi-step `Undo`/`Clear`, permanently flattened into WebP on save.
+  - **Alt-Key Element Dimension & Spacing Ruler**: Hold `Alt` in Browse (`V`) or Pin (`P`) mode to inspect exact `W × H px` and 4-way pixel distances (`↑/↓/←/→`) to parent/sibling bounds without opening DevTools; clears instantly on key release or window blur.
   - **Desktop + Mobile (390px) Split-Viewport Review (`Split`)**: Inspect desktop and exact `390px` mobile side-by-side with optional synchronized scrolling (`Sync Scroll`), annotating directly on either pane.
-  - **Freeze Hover Menus (`F` / `3s Timer`)**: Lock CSS `:hover` dropdowns and JS mega-menus open so you can drop pins or draw boxes inside them — and automatically replay the frozen hover chain on Locate.
   - **Apply to Similar Elements + Scroll-Synced Flash & Interactive Minimap**: Automatically detects matching elements across the page (semantic classes, cards, table columns), anchors highlight overlays in document space (with automatic `position: fixed` live sync for sticky/overflow containers) so boxes never detach during scrolling, and opens a compact right-edge **Page Minimap** with live viewport band, primary/sibling ticks, anti-collision spacing, tooltips, click-to-jump, and keep-open pin.
   - **Collapsible & Auto-Shrinking Top Chrome (`H` / `Auto-Hide`)**: Smoothly collapses the top toolbar, scrollable version strip, and viewport sub-bar to `0px` with a flush top-center restore notch and `10px` hover-reveal strip. Auto-Hide (default ON, persisted in `localStorage`) only triggers in Browse (`V`) mode when scrolling down past `140px`.
   - **Horizontally Scrollable Multi-Version Strip**: Handles 5–20+ prototype versions cleanly with `1 / N` counter, `‹` / `›` navigation buttons, wheel-to-horizontal-scroll, edge fades, and active-tab auto-scroll.
@@ -29,7 +33,7 @@ Most web annotation tools either require a React dev server & source instrumenta
 
 ---
 
-## Visual Tour (v3.1)
+## Visual Tour (v3.2)
 
 ### 1. Desktop + Mobile (390px) Split-Viewport Review & Dual-Pane Annotation
 ![Split Viewport Review](docs/screenshots/01-split-viewport.png)
@@ -109,7 +113,9 @@ Then simply ask your agent:
 | `P` | **Pin** mode (hover element inspector, click to drop a numbered pin) |
 | `B` | **Draw Box** mode (drag rectangle, auto-captures all intersected elements & WCAG contrast) |
 | `A` | **Arrow** mode (drag from source element to target element, records dual locators) |
-| `F` | **Freeze / Unfreeze Hover** (lock open CSS `:hover` or JS dropdowns, or click `3s Timer`) |
+| `F` | **Freeze / Unfreeze Hover & Motion** (lock open dropdowns + pause CSS animations & `<video>`, or click `3s Timer`) |
+| `Alt` (hold) | **Dimension & Spacing Ruler** in Browse (`V`) / Pin (`P`) mode (`W × H px` + 4-way distances) |
+| `Ctrl/Cmd + S` | **In-Place Save** annotated HTML (`Shift+Click` Save button to Save As) |
 | `C` | Collapse / expand the right feedback sidebar |
 | `H` | Collapse / expand the top studio toolbar (`Auto-Hide` toggleable in toolbar) |
 | `Ctrl/Cmd + Enter` | Save current annotation inside the composer modal |
@@ -119,7 +125,7 @@ Then simply ask your agent:
 
 ## Host Bridge & Programmatic API
 
-HTML Review Studio runs 100% offline by default, and optionally supports live server sync via `window.RON_REVIEW_BRIDGE` (`onReady`, `onAnnotationsChange`, `exportScreenshots`, `uploadAttachment`). Public runtime helpers are exposed on `window.HTML_REVIEW_STUDIO` (alias of `window.RON_REVIEW_KIT`), including `setChromeCollapsed`, `setChromeAutoHide`, `flashSimilarElements`, and `clearSimilarFlash`.
+HTML Review Studio runs 100% offline by default, and optionally supports live server sync via `window.RON_REVIEW_BRIDGE` (`onReady`, `onAnnotationsChange`, `exportScreenshots`, `uploadAttachment`). Public runtime helpers are exposed on `window.HTML_REVIEW_STUDIO` (alias of `window.RON_REVIEW_KIT`), including `setChromeCollapsed`, `setChromeAutoHide`, `flashSimilarElements`, `clearSimilarFlash`, and `resolveElement`.
 
 ---
 

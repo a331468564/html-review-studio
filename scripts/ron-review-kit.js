@@ -1,7 +1,7 @@
 /* ==========================================================================
- * HTML Review Studio Engine v3.1 — Universal Offline & Live Visual Annotation
+ * HTML Review Studio Engine v3.2 — Universal Offline & Live Visual Annotation
  * Zero Dependencies · Bilingual (EN / 中文) · Offline file:// + Host Bridge
- * Scroll-Sync Flash · Minimap · Auto-Hide Chrome · Split Viewport · Markup
+ * In-Place Save · 4-Tier Anchor Fallback · Motion Freeze · Privacy Mosaic · Alt Ruler
  * ========================================================================== */
 'use strict';
 
@@ -98,7 +98,8 @@
       tAutoHideOff: 'Auto-hide top bar OFF (use H or ▲ button anytime).',
       hideSidebar: 'Hide',
       edgeTabLabel: 'Comments',
-      frozenPrefix: 'HOVER FROZEN:',
+      frozenPrefix: 'HOVER & MOTION FROZEN:',
+      frozenAnimLabel: 'Page Animations & Video',
       frozenHint: 'You can now move freely, drop Pins (P), or Draw Boxes (B) on hover-only items!',
       unfreezeFull: 'Unfreeze Hover (F)',
       sidebarTitle: 'Review Comments',
@@ -165,9 +166,10 @@
         ['03', 'Pin Elements (P) or Draw Boxes (B)', 'Click <b>Pin (P)</b> to click any single element, or <b>Draw Box (B)</b> to drag a rectangle around any area. The tool automatically records the exact CSS class, section, and hover state.'],
         ['04', 'One-Click Save & Send Back', 'Enter your name in the right sidebar and click <b>Save HTML</b>. Send the downloaded <code>.html</code> file straight back to us — all pins, boxes, and element locators are built right in!']
       ],
-      tUnfrozen: 'Hover state unfrozen — normal hover restored.',
+      tUnfrozen: 'Hover & animations unfrozen — normal motion restored.',
       tFreezePrompt: 'Hover over a dropdown or menu first, or click "3s Timer" to hover and lock it!',
-      tFrozenOk: (l) => `Frozen: ${l} — you can now drop pins or draw boxes freely!`,
+      tFrozenOk: (l) => `Frozen: ${l} (animations paused) — you can now drop pins or draw boxes freely!`,
+      tFrozenAnimOk: 'Paused page CSS animations & video — press F or Esc to resume!',
       tCountdown: (n) => `Move cursor onto any hover menu... Freezing in ${n}s`,
       tDragSmall: 'Drag a larger area to draw a highlight box (or use Pin mode for single clicks).',
       tLinkGuard: (h) => `Preview link target: "${h}" (staying in offline review studio)`,
@@ -175,10 +177,13 @@
       tAdded: 'Annotation added with exact CSS selector & section locator!',
       tUpdated: 'Annotation updated!',
       tLocated: (n, t, s) => `Located #${n} → ${t} (${s})`,
+      tLocatedFallback: (n, t, s, lvl) => `Re-anchored #${n} via fallback L${lvl} → ${t} (${s})`,
       tDeleted: (n) => `Deleted annotation #${n}.`,
       tSelCopied: 'CSS selector copied to clipboard!',
       tCopyFailed: 'Clipboard copy failed in this browser context.',
       tSaved: (f, c) => `Saved "${f}" (${c} annotations embedded). Send this HTML file back to the team!`,
+      tSavedOverwrite: (f, c) => `Saved in place to "${f}" (${c} annotations). Shift+Click Save to Save As.`,
+      tSaveBtnTip: 'Save annotated HTML (Ctrl+S overwrites in place; Shift+Click to Save As)',
       tBriefCopied: 'AI / Developer Markdown brief copied to clipboard!',
       tExportJson: 'Exported structured JSON feedback with exact DOM locators!',
       tInvalidJson: 'Invalid JSON feedback file.',
@@ -219,6 +224,7 @@
       mtoolPen: 'Red Pen',
       mtoolCircle: 'Red Circle',
       mtoolArrow: 'Red Arrow',
+      mtoolMosaic: 'Privacy Mosaic',
       mtoolUndo: 'Undo',
       mtoolClear: 'Clear',
       markupSave: 'Apply Markup',
@@ -258,7 +264,8 @@
       tAutoHideOff: '已关闭自动收起顶栏（可随时按 H 或点击 ▲ 收起）。',
       hideSidebar: '收起',
       edgeTabLabel: '批注栏',
-      frozenPrefix: '已定格悬浮：',
+      frozenPrefix: '已定格悬浮与动画：',
+      frozenAnimLabel: '页面动画与视频',
       frozenHint: '现在可自由移动鼠标，对悬浮菜单内的内容进行打点 (P) 或画框 (B) 标注！',
       unfreezeFull: '解除定格 (F)',
       sidebarTitle: '批注列表',
@@ -325,9 +332,10 @@
         ['03', '打点 (P) 或直接画框 (B)', '选 <b>打点 (P)</b> 点击单个元素，或选 <b>画框 (B)</b> 拖拽框选区域。工具会自动抓取精确的 CSS 类名、所属 Section 与悬浮状态。'],
         ['04', '一键保存并回传 HTML', '在右侧填上你的名字，点击 <b>一键保存批注 HTML</b>，把下载的单文件 <code>.html</code> 直接发回给我们即可，所有批注和定位全在里面！']
       ],
-      tUnfrozen: '已解除悬浮定格，恢复正常交互。',
+      tUnfrozen: '已解除悬浮与动画定格，恢复正常交互与播放。',
       tFreezePrompt: '请先将鼠标悬停到下拉菜单上再按 F，或点击「3秒倒计时」后移上去自动定格！',
-      tFrozenOk: (l) => `已定格：${l} — 现在可自由打点或画框标注！`,
+      tFrozenOk: (l) => `已定格：${l}（页面动画已暂停）— 现在可自由打点或画框标注！`,
+      tFrozenAnimOk: '已定格页面 CSS 动画与视频 — 按 F 或 Esc 恢复播放！',
       tCountdown: (n) => `请将鼠标移到任意悬浮菜单上… ${n} 秒后自动定格`,
       tDragSmall: '拖拽区域过小，请拉大框选范围（单点请使用打点模式 P）。',
       tLinkGuard: (h) => `预览链接目标：“${h}”（离线评审模式保持在当前页）`,
@@ -335,10 +343,13 @@
       tAdded: '已添加批注，并自动记录精确 CSS 选择器与模块位置！',
       tUpdated: '批注已更新！',
       tLocated: (n, t, s) => `已定位 #${n} → ${t} (${s})`,
+      tLocatedFallback: (n, t, s, lvl) => `已通过容错锚点 (L${lvl}) 重新定位 #${n} → ${t} (${s})`,
       tDeleted: (n) => `已删除批注 #${n}。`,
       tSelCopied: '已复制 CSS 选择器到剪贴板！',
       tCopyFailed: '当前浏览器环境未能访问剪贴板，请手动复制。',
       tSaved: (f, c) => `已保存「${f}」（内嵌 ${c} 条批注）。直接把此 HTML 发回给我们即可！`,
+      tSavedOverwrite: (f, c) => `已原地覆盖保存至「${f}」（内嵌 ${c} 条批注）。按住 Shift+点击可另存为。`,
+      tSaveBtnTip: '保存批注 HTML（Ctrl+S 原地覆盖写回；按住 Shift+点击可另存为）',
       tBriefCopied: '已复制 AI / 开发修改单（Markdown）到剪贴板！',
       tExportJson: '已导出含精确 DOM 定位的结构化 JSON！',
       tInvalidJson: 'JSON 文件格式无效。',
@@ -379,6 +390,7 @@
       mtoolPen: '红笔',
       mtoolCircle: '红圈',
       mtoolArrow: '红箭头',
+      mtoolMosaic: '隐私打码',
       mtoolUndo: '撤销',
       mtoolClear: '清空',
       markupSave: '完成圈画',
@@ -388,6 +400,12 @@
   };
 
   const IFRAME_OVERLAY_CSS = `
+    html.rr-freeze-anim *:not(.rr-locate-flash):not(.rr-similar-flash),
+    html.rr-freeze-anim *::before,
+    html.rr-freeze-anim *::after {
+      animation-play-state: paused !important;
+      transition: none !important;
+    }
     [data-rr-frozen-panel="1"] {
       opacity: 1 !important;
       visibility: visible !important;
@@ -399,12 +417,34 @@
     body.rr-mode-pin .rr-marker-box, body.rr-mode-box .rr-marker-box, body.rr-mode-arrow .rr-marker-box { pointer-events: none !important; }
     body.rr-mode-pin .rr-marker-box-badge, body.rr-mode-box .rr-marker-box-badge, body.rr-mode-arrow .rr-marker-box-badge,
     body.rr-mode-pin .rr-marker-arrow-badge, body.rr-mode-box .rr-marker-arrow-badge, body.rr-mode-arrow .rr-marker-arrow-badge { pointer-events: auto !important; }
-    #rr-iframe-overlay,
+    #rr-iframe-overlay, #rr-ruler-layer,
     .rr-hover-box, .rr-hover-tag, .rr-drag-rect, #rr-drag-svg,
+    .rr-ruler-box, .rr-ruler-size, .rr-ruler-line, .rr-ruler-pill,
     .rr-marker-pin, .rr-marker-pin *,
     .rr-marker-box, .rr-marker-box-badge, .rr-marker-arrow-badge, .rr-locate-flash, .rr-similar-flash {
       box-sizing: border-box !important;
       letter-spacing: normal !important;
+    }
+    #rr-ruler-layer { position: fixed; inset: 0; z-index: 2147483646; pointer-events: none; display: none; }
+    .rr-ruler-box {
+      position: fixed; border: 1.5px solid #0284c7; background: rgba(14, 165, 233, 0.09);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); pointer-events: none; border-radius: 2px;
+    }
+    .rr-ruler-size {
+      position: fixed; background: #081d2e; color: #f6e2b3;
+      font: 700 11px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 3px 7px; border-radius: 4px; border: 1px solid #0284c7;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34); white-space: nowrap; pointer-events: none;
+    }
+    .rr-ruler-line { position: fixed; pointer-events: none; }
+    .rr-ruler-line.is-v { border-left: 1.5px dashed #e11d48; width: 0; }
+    .rr-ruler-line.is-h { border-top: 1.5px dashed #e11d48; height: 0; }
+    .rr-ruler-pill {
+      position: fixed; transform: translate(-50%, -50%);
+      background: #e11d48; color: #fff;
+      font: 700 10px/1.15 ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 2px 5px; border-radius: 999px; border: 1px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28); white-space: nowrap; pointer-events: none;
     }
     #rr-iframe-overlay { position: fixed; inset: 0; z-index: 2147483640; pointer-events: none; }
     #rr-drag-svg, .rr-marker-arrows-svg { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2147483644; }
@@ -755,6 +795,199 @@
     }
   }
 
+  function findNearestHeading(el, doc) {
+    if (!el || !doc) return '';
+    const headings = Array.from(doc.querySelectorAll('h1, h2, h3, h4'));
+    let nearest = null;
+    for (const h of headings) {
+      if (isRrOverlayElement(h)) continue;
+      if (h === el) return extractElementText(h).slice(0, 80);
+      const pos = h.compareDocumentPosition(el);
+      if ((pos & 4) || (pos & 16)) nearest = h;
+      else if (pos & 2) break;
+    }
+    return nearest ? extractElementText(nearest).slice(0, 80) : '';
+  }
+
+  function normalizeHrefSignature(rawHref) {
+    const raw = String(rawHref || '').trim();
+    if (!raw || raw.startsWith('#') || /^(?:javascript:|mailto:|tel:)/i.test(raw)) return '';
+    try {
+      const u = new URL(raw, 'https://example.invalid');
+      const path = (u.pathname || '').replace(/\/+$/, '');
+      return path && path !== '/' ? path.slice(0, 120) : '';
+    } catch (_) {
+      return raw.split(/[?#]/)[0].slice(0, 120);
+    }
+  }
+
+  function normalizeSrcSignature(rawSrc) {
+    const raw = String(rawSrc || '').trim();
+    if (!raw || /^(?:data:|blob:)/i.test(raw)) return '';
+    const clean = raw.split(/[?#]/)[0];
+    const parts = clean.split('/').filter(Boolean);
+    return (parts[parts.length - 1] || '').slice(0, 80);
+  }
+
+  function extractAttrSignature(el) {
+    if (el.id && !el.id.startsWith('rr-')) return `id=${el.id.slice(0, 120)}`;
+    for (const attr of ['data-testid', 'aria-label', 'name']) {
+      const val = (el.getAttribute(attr) || '').trim();
+      if (val) return `${attr}=${val.slice(0, 120)}`;
+    }
+    const hrefPath = normalizeHrefSignature(el.getAttribute('href'));
+    if (hrefPath) return `href=${hrefPath}`;
+    const srcName = normalizeSrcSignature(el.getAttribute('src'));
+    if (srcName) return `src=${srcName}`;
+    return '';
+  }
+
+  function extractAnchorHints(el, doc) {
+    const nearestHeading = findNearestHeading(el, doc);
+    const textPrefix = extractElementText(el).slice(0, 48);
+    const attrSignature = extractAttrSignature(el);
+    if (!nearestHeading && !textPrefix && !attrSignature) return undefined;
+    return { nearestHeading, textPrefix, attrSignature };
+  }
+
+  function evaluateXPathSingle(doc, xpath) {
+    if (!doc || !xpath || typeof doc.evaluate !== 'function') return null;
+    try {
+      const res = doc.evaluate(xpath, doc, null, 9, null);
+      const node = res?.singleNodeValue;
+      return node && node.nodeType === 1 && !isRrOverlayElement(node) ? node : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function pickTagPreferred(list, tag) {
+    const clean = list.filter(el => el && !isRrOverlayElement(el));
+    if (!clean.length) return null;
+    if (tag) {
+      const exact = clean.find(el => el.tagName.toLowerCase() === tag);
+      if (exact) return exact;
+    }
+    return clean[0];
+  }
+
+  function matchByParsedAttrSig(doc, sig, tag) {
+    const eqIdx = sig.indexOf('=');
+    if (eqIdx <= 0) return null;
+    const key = sig.slice(0, eqIdx);
+    const val = sig.slice(eqIdx + 1);
+    if (!val) return null;
+    if (key === 'id') {
+      const byId = doc.getElementById(val);
+      return byId && !isRrOverlayElement(byId) ? byId : null;
+    }
+    if (key === 'data-testid' || key === 'aria-label' || key === 'name') {
+      return pickTagPreferred(safeQuerySelectorAll(doc, `[${key}="${CSS.escape(val)}"]`), tag);
+    }
+    if (key === 'href') {
+      const hits = Array.from(doc.querySelectorAll('a[href]')).filter(a => normalizeHrefSignature(a.getAttribute('href')) === val);
+      return pickTagPreferred(hits, tag);
+    }
+    if (key === 'src') {
+      const hits = Array.from(doc.querySelectorAll('[src]')).filter(n => normalizeSrcSignature(n.getAttribute('src')) === val);
+      return pickTagPreferred(hits, tag);
+    }
+    return null;
+  }
+
+  function resolveByAttrSignature(doc, meta) {
+    const tag = String(meta?.tag || '').toLowerCase();
+    const rawId = String(meta?.id || '');
+    if (rawId && !rawId.startsWith('nearest:') && !rawId.startsWith('rr-')) {
+      const byId = doc.getElementById(rawId);
+      if (byId && !isRrOverlayElement(byId)) return byId;
+    }
+    const sig = String(meta?.anchorHints?.attrSignature || '');
+    return sig ? matchByParsedAttrSig(doc, sig, tag) : null;
+  }
+
+  function scoreTextMatch(candLow, prefixLow) {
+    if (!candLow) return 0;
+    if (candLow.startsWith(prefixLow)) return 60;
+    if (candLow.length >= 4 && prefixLow.startsWith(candLow)) return 60;
+    if (candLow.includes(prefixLow)) return 42;
+    if (candLow.length >= 6 && prefixLow.includes(candLow)) return 42;
+    return 0;
+  }
+
+  function scoreHeadingMatch(cand, doc, headingLow) {
+    if (!headingLow) return 0;
+    const candHead = findNearestHeading(cand, doc).toLowerCase();
+    if (!candHead) return 0;
+    if (candHead === headingLow) return 30;
+    return (candHead.includes(headingLow) || headingLow.includes(candHead)) ? 15 : 0;
+  }
+
+  function scoreSemanticCandidate(cand, doc, meta, prefixLow, headingLow) {
+    const candText = extractElementText(cand);
+    const base = scoreTextMatch(candText.toLowerCase(), prefixLow);
+    if (!base) return 0;
+    let score = base + scoreHeadingMatch(cand, doc, headingLow);
+    const metaClasses = Array.isArray(meta?.classes) ? meta.classes : [];
+    if (metaClasses.length && cleanClasses(cand).some(c => metaClasses.includes(c))) score += 15;
+    const origLen = String(meta?.textSnippet || '').length;
+    if (origLen > 0 && candText.length >= origLen * 0.7 && candText.length <= origLen * 1.35) score += 10;
+    return score;
+  }
+
+  function isSemanticTagEligible(tag) {
+    return Boolean(tag) && tag !== 'unknown' && tag !== 'html' && tag !== 'body';
+  }
+
+  function resolveBySemanticHints(doc, meta) {
+    const tag = String(meta?.tag || '').toLowerCase();
+    if (!isSemanticTagEligible(tag)) return null;
+    const rawPrefix = meta?.anchorHints?.textPrefix || meta?.textSnippet || '';
+    const prefix = String(rawPrefix).trim().slice(0, 48);
+    if (prefix.length < 3) return null;
+    const prefixLow = prefix.toLowerCase();
+    const headingLow = String(meta?.anchorHints?.nearestHeading || '').trim().toLowerCase();
+    const win = doc.defaultView;
+    let bestEl = null;
+    let bestScore = 0;
+    for (const cand of safeQuerySelectorAll(doc, tag)) {
+      if (isRrOverlayElement(cand)) continue;
+      if (win && !isElementVisible(cand, win)) continue;
+      const sc = scoreSemanticCandidate(cand, doc, meta, prefixLow, headingLow);
+      if (sc > bestScore) { bestScore = sc; bestEl = cand; }
+    }
+    return bestScore >= 60 ? bestEl : null;
+  }
+
+  function isTextDrifted(el, meta) {
+    const prefix = String(meta?.anchorHints?.textPrefix || '').trim().toLowerCase();
+    if (prefix.length < 8) return false;
+    const actual = extractElementText(el).toLowerCase();
+    return Boolean(actual) && scoreTextMatch(actual, prefix) === 0;
+  }
+
+  function resolveFallbackAfterDrift(doc, meta) {
+    const l3 = resolveByAttrSignature(doc, meta);
+    if (l3) return { el: l3, level: 3 };
+    const l4 = resolveBySemanticHints(doc, meta);
+    return l4 ? { el: l4, level: 4 } : null;
+  }
+
+  function resolveElementWithFallback(doc, meta) {
+    if (!doc || !meta) return { el: null, level: 0 };
+    const l1 = meta.cssSelector ? safeQuerySelector(doc, meta.cssSelector) : null;
+    if (l1 && !isRrOverlayElement(l1)) {
+      if (!isTextDrifted(l1, meta)) return { el: l1, level: 1 };
+      return resolveFallbackAfterDrift(doc, meta) || { el: l1, level: 1 };
+    }
+    const l2 = evaluateXPathSingle(doc, meta.xpath);
+    if (l2) {
+      if (!isTextDrifted(l2, meta)) return { el: l2, level: 2 };
+      return resolveFallbackAfterDrift(doc, meta) || { el: l2, level: 2 };
+    }
+    return resolveFallbackAfterDrift(doc, meta) || { el: null, level: 0 };
+  }
+
   function extractDomMeta(el, doc, win) {
     if (!el || el.nodeType !== 1) {
       return { tag: 'unknown', id: '', classes: [], section: 'Document', cssSelector: '', xpath: '', textSnippet: '' };
@@ -769,7 +1002,8 @@
       cssSelector: buildUniqueSelector(el, doc),
       xpath: buildXPath(el, doc),
       textSnippet: extractElementText(el),
-      visualStyle: extractVisualStyle(el, win || doc.defaultView)
+      visualStyle: extractVisualStyle(el, win || doc.defaultView),
+      anchorHints: extractAnchorHints(el, doc)
     };
   }
 
@@ -904,12 +1138,44 @@
     }
   }
 
+  function spreadTickPositions(placed, trackH) {
+    const minGap = 6.5;
+    placed.sort((a, b) => a.yPx - b.yPx);
+    for (let i = 1; i < placed.length; i++) {
+      if (placed[i].yPx - placed[i - 1].yPx < minGap) placed[i].yPx = placed[i - 1].yPx + minGap;
+    }
+    const maxPx = Math.max(4, trackH - 4);
+    if (placed[placed.length - 1].yPx <= maxPx) return;
+    placed[placed.length - 1].yPx = maxPx;
+    for (let i = placed.length - 2; i >= 0; i--) {
+      if (placed[i + 1].yPx - placed[i].yPx < minGap) placed[i].yPx = Math.max(4, placed[i + 1].yPx - minGap);
+    }
+  }
+
+  function layoutMinimapTicks(ctx, entries, win, docH) {
+    const ticks = Array.from(ctx.ui.minimapTicksEl?.querySelectorAll('.rr-minimap-tick') || []);
+    const trackH = ctx.ui.minimapTrackEl?.clientHeight || 0;
+    const placed = [];
+    ticks.forEach((btn, i) => {
+      const ent = entries[i];
+      if (!ent?.el?.isConnected) return;
+      const absY = ent.el.getBoundingClientRect().top + win.scrollY;
+      const ratio = Math.max(0.005, Math.min(0.995, absY / docH));
+      placed.push({ btn, ratio, yPx: trackH > 0 ? ratio * trackH : 0 });
+    });
+    if (trackH > 0 && placed.length) {
+      spreadTickPositions(placed, trackH);
+      placed.forEach(({ btn, yPx }) => { btn.style.top = `${yPx.toFixed(1)}px`; });
+      return;
+    }
+    placed.forEach(({ btn, ratio }) => { btn.style.top = `${(ratio * 100).toFixed(2)}%`; });
+  }
+
   function updateMinimapMetrics(ctx, session) {
     const mm = ctx?.ui?.minimapEl;
     if (!mm || mm.hidden || !session?.doc || !session?.win) return;
     const { doc, win, entries } = session;
-    const docEl = doc.documentElement;
-    const docH = Math.max(docEl?.scrollHeight || 0, doc.body?.scrollHeight || 0, win.innerHeight || 1);
+    const docH = Math.max(doc.documentElement?.scrollHeight || 0, doc.body?.scrollHeight || 0, win.innerHeight || 1);
     const vpH = Math.max(1, win.innerHeight || 1);
     if (ctx.ui.minimapVpEl) {
       const topPct = Math.max(0, Math.min(100, (win.scrollY / docH) * 100));
@@ -917,38 +1183,7 @@
       ctx.ui.minimapVpEl.style.top = `${topPct.toFixed(2)}%`;
       ctx.ui.minimapVpEl.style.height = `${hPct.toFixed(2)}%`;
     }
-    const ticks = Array.from(ctx.ui.minimapTicksEl?.querySelectorAll('.rr-minimap-tick') || []);
-    const trackH = ctx.ui.minimapTrackEl?.clientHeight || 0;
-    const placed = [];
-    ticks.forEach((btn, i) => {
-      const ent = entries[i];
-      if (!ent?.el?.isConnected) return;
-      const r = ent.el.getBoundingClientRect();
-      const absY = r.top + win.scrollY;
-      const ratio = Math.max(0.005, Math.min(0.995, absY / docH));
-      placed.push({ btn, ratio, yPx: trackH > 0 ? ratio * trackH : 0 });
-    });
-    if (trackH > 0 && placed.length) {
-      const minGap = 6.5;
-      placed.sort((a, b) => a.yPx - b.yPx);
-      for (let i = 1; i < placed.length; i++) {
-        if (placed[i].yPx - placed[i - 1].yPx < minGap) {
-          placed[i].yPx = placed[i - 1].yPx + minGap;
-        }
-      }
-      const maxPx = Math.max(4, trackH - 4);
-      if (placed[placed.length - 1].yPx > maxPx) {
-        placed[placed.length - 1].yPx = maxPx;
-        for (let i = placed.length - 2; i >= 0; i--) {
-          if (placed[i + 1].yPx - placed[i].yPx < minGap) {
-            placed[i].yPx = Math.max(4, placed[i + 1].yPx - minGap);
-          }
-        }
-      }
-      placed.forEach(({ btn, yPx }) => { btn.style.top = `${yPx.toFixed(1)}px`; });
-    } else {
-      placed.forEach(({ btn, ratio }) => { btn.style.top = `${(ratio * 100).toFixed(2)}%`; });
-    }
+    layoutMinimapTicks(ctx, entries, win, docH);
   }
 
   function clearSimilarBoxesOnly(session) {
@@ -1178,6 +1413,15 @@
     return clean.length ? clean : undefined;
   }
 
+  function sanitizeAnchorHints(raw) {
+    if (!raw || typeof raw !== 'object') return undefined;
+    const nearestHeading = String(raw.nearestHeading || '').trim().slice(0, 120);
+    const textPrefix = String(raw.textPrefix || '').trim().slice(0, 80);
+    const attrSignature = String(raw.attrSignature || '').trim().slice(0, 200);
+    if (!nearestHeading && !textPrefix && !attrSignature) return undefined;
+    return { nearestHeading, textPrefix, attrSignature };
+  }
+
   function sanitizeMeta(rawMeta) {
     const m = (rawMeta && typeof rawMeta === 'object') ? rawMeta : {};
     return {
@@ -1189,6 +1433,7 @@
       xpath: String(m.xpath || ''),
       textSnippet: String(m.textSnippet || ''),
       visualStyle: sanitizeVisualStyle(m.visualStyle),
+      anchorHints: sanitizeAnchorHints(m.anchorHints),
       overlappedElements: sanitizeOverlapped(m.overlappedElements),
       similarElements: sanitizeSimilarElements(m.similarElements)
     };
@@ -1703,26 +1948,27 @@
     if (announce) showToast(ctx, tr(ctx, ctx.state.chromeAutoHide ? 'tAutoHideOn' : 'tAutoHideOff'), 'info');
   }
 
+  function canAutoHideChromeNow(ctx, y) {
+    return ctx.state.chromeAutoHide
+      && !ctx.state.chromeCollapsed
+      && ctx.state.mode === 'browse'
+      && !ctx.state.frozen
+      && !isAnyStudioModalOpen(ctx)
+      && y > 140;
+  }
+
   function handlePaneAutoHideScroll(ctx, pane) {
     if (!pane?.win || Date.now() < (ctx.chromeTransitionUntil || 0)) return;
     const y = Math.max(0, pane.win.scrollY || 0);
-    const prevY = typeof pane.lastScrollY === 'number' ? pane.lastScrollY : y;
-    const delta = y - prevY;
+    const delta = y - (typeof pane.lastScrollY === 'number' ? pane.lastScrollY : y);
     pane.lastScrollY = y;
 
     if (y < 48) {
       pane.downScrollAccum = 0;
-      if (ctx.state.chromeCollapsed && ctx.state.chromeCollapsedByAuto) {
-        setChromeCollapsed(ctx, false, 'auto');
-      }
+      if (ctx.state.chromeCollapsed && ctx.state.chromeCollapsedByAuto) setChromeCollapsed(ctx, false, 'auto');
       return;
     }
-    if (!ctx.state.chromeAutoHide || ctx.state.chromeCollapsed) return;
-    if (ctx.state.mode !== 'browse' || ctx.state.frozen || isAnyStudioModalOpen(ctx)) {
-      pane.downScrollAccum = 0;
-      return;
-    }
-    if (y <= 140) {
+    if (!canAutoHideChromeNow(ctx, y)) {
       pane.downScrollAccum = 0;
       return;
     }
@@ -1754,6 +2000,7 @@
       hoverTag: null,
       dragRect: null,
       dragSvg: null,
+      rulerLayer: null,
       dragState: null,
       lastMouseTarget: null,
       loadSeq: 0,
@@ -1802,6 +2049,7 @@
       const prevPane = getPane(ctx, ctx.state.activePaneId);
       if (prevPane?.hoverBox) prevPane.hoverBox.style.display = 'none';
       if (prevPane?.hoverTag) prevPane.hoverTag.style.display = 'none';
+      hidePaneRuler(prevPane);
     }
     ctx.state.activePaneId = pane.id;
     syncLegacyPaneMirror(ctx, pane);
@@ -1912,6 +2160,7 @@
       if (pane.hoverBox) pane.hoverBox.style.display = 'none';
       if (pane.hoverTag) pane.hoverTag.style.display = 'none';
     }
+    if (newMode !== 'browse' && newMode !== 'pin') hideAllRulers(ctx);
   }
 
   function updateFreezeBtnUI(ctx) {
@@ -1942,9 +2191,68 @@
     doc.getElementById('rh-header')?.classList.remove('rh-has-open');
   }
 
+  function freezePaneAnimations(doc) {
+    if (!doc?.documentElement) return 0;
+    doc.documentElement.classList.add('rr-freeze-anim');
+    let pausedCount = 0;
+    doc.querySelectorAll('video').forEach(v => {
+      if (!v.paused && !v.ended) {
+        try {
+          v.pause();
+          v.setAttribute('data-rr-paused-video', '1');
+          pausedCount++;
+        } catch (_) {}
+      }
+    });
+    return pausedCount;
+  }
+
+  function unfreezePaneAnimations(doc) {
+    if (!doc?.documentElement) return;
+    doc.documentElement.classList.remove('rr-freeze-anim');
+    doc.querySelectorAll('video[data-rr-paused-video="1"]').forEach(v => {
+      v.removeAttribute('data-rr-paused-video');
+      try { v.play()?.catch?.(() => {}); } catch (_) {}
+    });
+  }
+
+  function isRunningPageAnimation(anim) {
+    if (!anim || anim.playState !== 'running') return false;
+    const target = anim.effect?.target;
+    if (!target || target.nodeType !== 1) return true;
+    return !isRrOverlayElement(target);
+  }
+
+  function hasRunningAnimationsOrVideo(doc, win) {
+    if (!doc || !win) return false;
+    if (Array.from(doc.querySelectorAll('video')).some(v => !v.paused && !v.ended)) return true;
+    if (typeof doc.getAnimations === 'function') {
+      try {
+        if (doc.getAnimations().some(isRunningPageAnimation)) return true;
+      } catch (_) {}
+    }
+    for (const el of Array.from(doc.querySelectorAll('*')).slice(0, 400)) {
+      if (isRrOverlayElement(el)) continue;
+      const st = win.getComputedStyle(el);
+      if (st.animationName && st.animationName !== 'none' && st.animationPlayState === 'running') return true;
+    }
+    return false;
+  }
+
+  function applyFrozenSessionUi(ctx, frozenObj, autoSwitchToPin, toastMsg) {
+    ctx.state.frozen = frozenObj;
+    if (ctx.ui.frozenLabelEl) ctx.ui.frozenLabelEl.textContent = frozenObj.label;
+    ctx.ui.frozenBannerEl?.classList.add('is-show');
+    updateFreezeBtnUI(ctx);
+    if (autoSwitchToPin && ctx.state.mode === 'browse') setMode(ctx, 'pin');
+    renderMarkers(ctx);
+    showToast(ctx, toastMsg, 'ok');
+  }
+
   function unfreezeHover(ctx, silent) {
     for (const pane of [ctx.panes.primary, ctx.panes.mobile]) {
       clearFrozenDomClasses(pane?.doc);
+      unfreezePaneAnimations(pane?.doc);
     }
     ctx.state.frozen = null;
     ctx.ui.frozenBannerEl?.classList.remove('is-show');
@@ -1992,29 +2300,41 @@
       if (fromButtonClick) {
         startDelayedFreeze(ctx, 3);
         showToast(ctx, tr(ctx, 'tFreezeStartedTimer'), 'info');
-      } else {
-        showToast(ctx, tr(ctx, 'tFreezePrompt'), 'warn');
+        return false;
       }
+      if (hasRunningAnimationsOrVideo(doc, win)) {
+        freezePaneAnimations(doc);
+        const animFrozen = {
+          paneId: pane.id,
+          label: tr(ctx, 'frozenAnimLabel'),
+          panelSelector: '',
+          triggerSelector: '',
+          chainSelectors: [],
+          activeTabs: [],
+          animationsFrozen: true,
+          animOnly: true
+        };
+        applyFrozenSessionUi(ctx, animFrozen, autoSwitchToPin, tr(ctx, 'tFrozenAnimOk'));
+        return true;
+      }
+      showToast(ctx, tr(ctx, 'tFreezePrompt'), 'warn');
       return false;
     }
 
     const rawChain = found.hoveredChain || Array.from(doc.querySelectorAll(':hover'));
     const chainSelectors = collectFrozenChainSelectors(doc, rawChain);
     applyFrozenClasses(doc, found.triggerEl, found.panelEl);
-    ctx.state.frozen = {
+    freezePaneAnimations(doc);
+    const frozenObj = {
       paneId: pane.id,
       label: found.label,
       panelSelector: found.panelSelector,
       triggerSelector: found.triggerSelector,
       chainSelectors,
-      activeTabs: found.activeTabs || []
+      activeTabs: found.activeTabs || [],
+      animationsFrozen: true
     };
-    if (ctx.ui.frozenLabelEl) ctx.ui.frozenLabelEl.textContent = found.label;
-    ctx.ui.frozenBannerEl?.classList.add('is-show');
-    updateFreezeBtnUI(ctx);
-    if (autoSwitchToPin && ctx.state.mode === 'browse') setMode(ctx, 'pin');
-    renderMarkers(ctx);
-    showToast(ctx, tr(ctx, 'tFrozenOk', found.label), 'ok');
+    applyFrozenSessionUi(ctx, frozenObj, autoSwitchToPin, tr(ctx, 'tFrozenOk', found.label));
     return true;
   }
 
@@ -2032,12 +2352,13 @@
     const panelEl = safeQuerySelector(doc, hoverState.panelSelector);
     applyFrozenClasses(doc, triggerEl, panelEl);
     if (triggerEl && !chain.length) applyLegacyAncestorHover(doc, triggerEl);
+    freezePaneAnimations(doc);
 
     (hoverState.activeTabs || []).forEach(tabSel => {
       safeQuerySelector(doc, tabSel)?.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
     });
 
-    ctx.state.frozen = { ...hoverState, paneId: targetPane.id };
+    ctx.state.frozen = { ...hoverState, paneId: targetPane.id, animationsFrozen: true };
     if (ctx.ui.frozenLabelEl) ctx.ui.frozenLabelEl.textContent = hoverState.label || 'Frozen Hover State';
     ctx.ui.frozenBannerEl?.classList.add('is-show');
     updateFreezeBtnUI(ctx);
@@ -2122,8 +2443,106 @@
       + `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="6 4" stroke-linecap="round" marker-end="url(#rr-drag-ah)"/>`;
   }
 
+  /* ------------------------------------------------------------------------
+   * Alt-Key Lightweight Element Dimension & Spacing Ruler
+   * ------------------------------------------------------------------------ */
+  function hidePaneRuler(pane) {
+    if (!pane?.rulerLayer) return;
+    pane.rulerLayer.style.display = 'none';
+    pane.rulerLayer.innerHTML = '';
+  }
+
+  function hideAllRulers(ctx) {
+    hidePaneRuler(ctx.panes?.primary);
+    hidePaneRuler(ctx.panes?.mobile);
+  }
+
+  function setAltPressed(ctx, pressed) {
+    const next = Boolean(pressed);
+    if (ctx.state.altPressed === next) return;
+    ctx.state.altPressed = next;
+    if (!next) {
+      hideAllRulers(ctx);
+      return;
+    }
+    if (ctx.state.mode !== 'browse' && ctx.state.mode !== 'pin') return;
+    const pane = getActivePane(ctx);
+    if (pane?.lastMouseTarget) renderPaneRuler(ctx, pane, pane.lastMouseTarget);
+  }
+
+  function refineBoundsWithSibling(bounds, r, sr) {
+    const overlapX = sr.right > r.left + 2 && sr.left < r.right - 2;
+    const overlapY = sr.bottom > r.top + 2 && sr.top < r.bottom - 2;
+    if (overlapX && sr.bottom <= r.top + 0.5 && sr.bottom > bounds.top) bounds.top = sr.bottom;
+    if (overlapX && sr.top >= r.bottom - 0.5 && sr.top < bounds.bottom) bounds.bottom = sr.top;
+    if (overlapY && sr.right <= r.left + 0.5 && sr.right > bounds.left) bounds.left = sr.right;
+    if (overlapY && sr.left >= r.right - 0.5 && sr.left < bounds.right) bounds.right = sr.left;
+  }
+
+  function resolveRulerRefBounds(target, r, win) {
+    const parent = target.parentElement;
+    const useParent = parent && parent !== target.ownerDocument?.documentElement;
+    const ref = useParent
+      ? parent.getBoundingClientRect()
+      : { left: 0, top: 0, right: win.innerWidth, bottom: win.innerHeight };
+    const bounds = {
+      left: Math.min(ref.left, r.left),
+      top: Math.min(ref.top, r.top),
+      right: Math.max(ref.right, r.right),
+      bottom: Math.max(ref.bottom, r.bottom)
+    };
+    if (!useParent) return bounds;
+    for (const sib of Array.from(parent.children)) {
+      if (sib === target || isRrOverlayElement(sib) || !isElementVisible(sib, win)) continue;
+      refineBoundsWithSibling(bounds, r, sib.getBoundingClientRect());
+    }
+    return bounds;
+  }
+
+  function buildVerticalRulerHtml(arrow, topY, height, midX, dist) {
+    if (dist < 1) return '';
+    return `<div class="rr-ruler-line is-v" style="left:${midX.toFixed(1)}px;top:${topY.toFixed(1)}px;height:${height.toFixed(1)}px;"></div>`
+      + `<div class="rr-ruler-pill" style="left:${midX.toFixed(1)}px;top:${(topY + height / 2).toFixed(1)}px;">${arrow} ${dist}px</div>`;
+  }
+
+  function buildHorizontalRulerHtml(arrow, leftX, width, midY, dist) {
+    if (dist < 1) return '';
+    return `<div class="rr-ruler-line is-h" style="left:${leftX.toFixed(1)}px;top:${midY.toFixed(1)}px;width:${width.toFixed(1)}px;"></div>`
+      + `<div class="rr-ruler-pill" style="left:${(leftX + width / 2).toFixed(1)}px;top:${midY.toFixed(1)}px;">${arrow} ${dist}px</div>`;
+  }
+
+  function renderPaneRuler(ctx, pane, target) {
+    const modeOk = ctx.state.mode === 'browse' || ctx.state.mode === 'pin';
+    if (!pane?.rulerLayer || !pane.win || !ctx.state.altPressed || !modeOk || !target?.isConnected || isRrOverlayElement(target)) {
+      hidePaneRuler(pane);
+      return;
+    }
+    const r = target.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) { hidePaneRuler(pane); return; }
+    const win = pane.win;
+    const b = resolveRulerRefBounds(target, r, win);
+    const dTop = Math.round(r.top - b.top);
+    const dBottom = Math.round(b.bottom - r.bottom);
+    const dLeft = Math.round(r.left - b.left);
+    const dRight = Math.round(b.right - r.right);
+    const midX = r.left + r.width / 2;
+    const midY = r.top + r.height / 2;
+    const topClearance = dTop > 0 && dTop < 38 ? b.top - 24 : r.top - 24;
+    const lblTop = topClearance >= 6 ? topClearance : Math.min(win.innerHeight - 24, r.bottom + (dBottom > 0 && dBottom < 38 ? dBottom + 6 : 6));
+    const lblLeft = Math.max(6, Math.min(win.innerWidth - 110, r.left));
+
+    pane.rulerLayer.innerHTML = `<div class="rr-ruler-box" style="left:${r.left.toFixed(1)}px;top:${r.top.toFixed(1)}px;width:${r.width.toFixed(1)}px;height:${r.height.toFixed(1)}px;"></div>`
+      + `<div class="rr-ruler-size" style="left:${lblLeft.toFixed(1)}px;top:${lblTop.toFixed(1)}px;">${Math.round(r.width)} × ${Math.round(r.height)} px</div>`
+      + buildVerticalRulerHtml('↑', b.top, r.top - b.top, midX, dTop)
+      + buildVerticalRulerHtml('↓', r.bottom, b.bottom - r.bottom, midX, dBottom)
+      + buildHorizontalRulerHtml('←', b.left, r.left - b.left, midY, dLeft)
+      + buildHorizontalRulerHtml('→', r.right, b.right - r.right, midY, dRight);
+    pane.rulerLayer.style.display = 'block';
+  }
+
   function handlePaneMouseMove(ctx, pane, e) {
     setActivePane(ctx, pane);
+    if (ctx.state.altPressed !== Boolean(e.altKey)) setAltPressed(ctx, Boolean(e.altKey));
     if (pane.dragState) {
       const ds = pane.dragState;
       if (ds.mode === 'arrow') {
@@ -2139,11 +2558,13 @@
     }
     if (ctx.state.mode === 'browse') {
       if (e.target && e.target.nodeType === 1 && !isRrOverlayElement(e.target)) pane.lastMouseTarget = e.target;
+      if (ctx.state.altPressed) renderPaneRuler(ctx, pane, pane.lastMouseTarget);
       return;
     }
     const target = elementFromPointIgnoringOverlay(pane, e.clientX, e.clientY);
     if (target) pane.lastMouseTarget = target;
     updatePinInspector(ctx, pane, target);
+    if (ctx.state.altPressed) renderPaneRuler(ctx, pane, target);
   }
 
   function scrollIframeToHash(doc, rawHref) {
@@ -2400,11 +2821,16 @@
     }, true);
     doc.addEventListener('mouseup', (e) => handlePaneMouseUp(ctx, pane, e), true);
     doc.addEventListener('keydown', (e) => handleGlobalKeydown(ctx, e), true);
+    doc.addEventListener('keyup', (e) => { if (e.key === 'Alt') setAltPressed(ctx, false); }, true);
 
     let rafId = null;
     const syncOverlay = () => {
       if (rafId) return;
-      rafId = win.requestAnimationFrame(() => { rafId = null; renderPaneMarkers(ctx, pane); });
+      rafId = win.requestAnimationFrame(() => {
+        rafId = null;
+        renderPaneMarkers(ctx, pane);
+        if (ctx.state.altPressed && pane.lastMouseTarget) renderPaneRuler(ctx, pane, pane.lastMouseTarget);
+      });
     };
     win.addEventListener('scroll', () => {
       syncOverlay();
@@ -2416,7 +2842,10 @@
       syncOverlay();
       if (pane.id === 'primary') updatePrimaryPaneDimLabel(ctx);
     }, { passive: true });
-    win.addEventListener('blur', () => { if (pane.dragState) cancelPaneDrag(pane); });
+    win.addEventListener('blur', () => {
+      if (pane.dragState) cancelPaneDrag(pane);
+      setAltPressed(ctx, false);
+    });
   }
 
   function wirePaneDocument(ctx, pane) {
@@ -2449,6 +2878,7 @@
     pane.hoverTag = ensureOverlayChild(doc, 'rr-hover-tag', 'rr-hover-tag');
     pane.dragRect = ensureOverlayChild(doc, 'rr-drag-rect', 'rr-drag-rect');
     pane.dragSvg = ensureDragSvg(doc);
+    pane.rulerLayer = ensureOverlayChild(doc, 'rr-ruler-layer', '');
     if (pane.id === ctx.state.activePaneId || pane.id === 'primary') syncLegacyPaneMirror(ctx, pane);
 
     if (!alreadyBound) {
@@ -2505,7 +2935,7 @@
   }
 
   function resolvePointAnchor(doc, win, meta, anchor) {
-    const targetEl = meta?.cssSelector ? safeQuerySelector(doc, meta.cssSelector) : null;
+    const targetEl = resolveElementWithFallback(doc, meta).el;
     const anchored = targetEl && isElementVisible(targetEl, win) && typeof anchor?.relX === 'number';
     if (anchored) {
       const r = targetEl.getBoundingClientRect();
@@ -2565,7 +2995,7 @@
     const list = ctx.state.annotations.filter(a => annotationVisibleOnPane(ctx, pane, a));
     const arrowItems = [];
     for (const ann of list) {
-      const targetEl = ann.meta?.cssSelector ? safeQuerySelector(doc, ann.meta.cssSelector) : null;
+      const targetEl = resolveElementWithFallback(doc, ann.meta).el;
       if (shouldHideFrozenMarker(ctx, ann, targetEl, win)) continue;
       const catObj = findCategory(ctx, ann.category);
       const catText = ctx.state.lang === 'zh' ? catObj.labelZh.split('/')[0].trim() : catObj.id.toUpperCase();
@@ -2652,7 +3082,8 @@
       else unfreezeHover(ctx, true);
 
       setTimeout(() => {
-        const targetEl = ann.meta?.cssSelector ? safeQuerySelector(doc, ann.meta.cssSelector) : null;
+        const resolved = resolveElementWithFallback(doc, ann.meta);
+        const targetEl = resolved.el;
         scrollToAnnotationTarget(win, ann, targetEl);
         setTimeout(() => {
           renderPaneMarkers(ctx, pane);
@@ -2665,7 +3096,10 @@
             });
           }
           const tagLbl = `${ann.meta.tag}${ann.meta.classes.length ? '.' + ann.meta.classes[0] : ''}`;
-          showToast(ctx, tr(ctx, 'tLocated', ann.num, tagLbl, ann.meta.section), 'ok');
+          const msg = targetEl && resolved.level > 1
+            ? tr(ctx, 'tLocatedFallback', ann.num, tagLbl, ann.meta.section, resolved.level)
+            : tr(ctx, 'tLocated', ann.num, tagLbl, ann.meta.section);
+          showToast(ctx, msg, 'ok');
         }, 120);
       }, 100);
     };
@@ -2795,8 +3229,42 @@
     c2d.fill();
   }
 
-  function drawMarkupStroke(c2d, st) {
+  function drawMarkupMosaic(c2d, st, canvas, isPreview) {
+    if (!canvas) return;
+    const x = Math.max(0, Math.floor(Math.min(st.x1, st.x2)));
+    const y = Math.max(0, Math.floor(Math.min(st.y1, st.y2)));
+    const w = Math.min(canvas.width - x, Math.ceil(Math.abs(st.x2 - st.x1)));
+    const h = Math.min(canvas.height - y, Math.ceil(Math.abs(st.y2 - st.y1)));
+    if (w < 2 || h < 2) return;
+
+    const block = Math.max(8, Math.round(Math.min(w, h) / 14));
+    const sw = Math.max(1, Math.round(w / block));
+    const sh = Math.max(1, Math.round(h / block));
+    const tmp = document.createElement('canvas');
+    tmp.width = sw;
+    tmp.height = sh;
+    const t2d = tmp.getContext('2d');
+    t2d.imageSmoothingEnabled = true;
+    t2d.drawImage(canvas, x, y, w, h, 0, 0, sw, sh);
+
+    c2d.save();
+    c2d.imageSmoothingEnabled = false;
+    c2d.drawImage(tmp, 0, 0, sw, sh, x, y, w, h);
+    if (isPreview) {
+      c2d.strokeStyle = '#f59e0b';
+      c2d.lineWidth = 2;
+      c2d.setLineDash([6, 4]);
+      c2d.strokeRect(x + 1, y + 1, Math.max(1, w - 2), Math.max(1, h - 2));
+    }
+    c2d.restore();
+  }
+
+  function drawMarkupStroke(c2d, st, canvas, isPreview) {
     if (!st) return;
+    if (st.tool === 'mosaic') {
+      drawMarkupMosaic(c2d, st, canvas, isPreview);
+      return;
+    }
     c2d.save();
     c2d.strokeStyle = '#e11d48';
     c2d.lineWidth = st.width || 4;
@@ -2834,8 +3302,8 @@
     const c2d = canvas.getContext('2d');
     c2d.clearRect(0, 0, canvas.width, canvas.height);
     c2d.drawImage(ms.img, 0, 0, canvas.width, canvas.height);
-    for (const st of ms.strokes) drawMarkupStroke(c2d, st);
-    if (ms.activeStroke) drawMarkupStroke(c2d, ms.activeStroke);
+    for (const st of ms.strokes) drawMarkupStroke(c2d, st, canvas, false);
+    if (ms.activeStroke) drawMarkupStroke(c2d, ms.activeStroke, canvas, true);
   }
 
   function setMarkupTool(ctx, tool) {
@@ -2955,7 +3423,9 @@
     const finishStroke = () => {
       const ms = ctx.markupState;
       if (!ms?.activeStroke) return;
-      ms.strokes.push(ms.activeStroke);
+      const st = ms.activeStroke;
+      const tinyMosaic = st.tool === 'mosaic' && Math.abs(st.x2 - st.x1) < 3 && Math.abs(st.y2 - st.y1) < 3;
+      if (!tinyMosaic) ms.strokes.push(st);
       ms.activeStroke = null;
       redrawMarkupCanvas(ctx);
     };
@@ -3023,9 +3493,8 @@
     if (draft?.similarCandidates) return draft.similarCandidates;
     if (existingAnn?.meta?.similarElements?.length) return existingAnn.meta.similarElements;
     const pane = resolveTargetPaneForAnnotation(ctx, existingAnn || {});
-    const sel = existingAnn?.meta?.cssSelector;
-    if (!pane?.doc || !pane?.win || !sel) return [];
-    const el = safeQuerySelector(pane.doc, sel);
+    if (!pane?.doc || !pane?.win || !existingAnn?.meta) return [];
+    const el = resolveElementWithFallback(pane.doc, existingAnn.meta).el;
     return el ? findSimilarElements(el, pane.doc, pane.win) : [];
   }
 
@@ -3692,7 +4161,7 @@
 
   function buildSerializedViewportSvg(doc, win, width, height) {
     const clone = doc.documentElement.cloneNode(true);
-    clone.querySelectorAll('script, base[data-rr-srcdoc-base], #rr-iframe-overlay, #rr-hover-box, #rr-hover-tag, #rr-drag-rect, #rr-drag-svg, .rr-locate-flash, .rr-similar-flash')
+    clone.querySelectorAll('script, base[data-rr-srcdoc-base], #rr-iframe-overlay, #rr-ruler-layer, #rr-hover-box, #rr-hover-tag, #rr-drag-rect, #rr-drag-svg, .rr-locate-flash, .rr-similar-flash')
       .forEach(n => n.remove());
     const styleEl = doc.createElement('style');
     styleEl.textContent = collectInlineCssText(doc);
@@ -3779,7 +4248,7 @@
     c2d.save();
     c2d.scale(scale, scale);
     for (const ann of anns) {
-      const targetEl = ann.meta?.cssSelector ? safeQuerySelector(doc, ann.meta.cssSelector) : null;
+      const targetEl = resolveElementWithFallback(doc, ann.meta).el;
       const color = ann.status === 'resolved' ? '#16a34a' : '#e11d48';
       if (ann.type === 'box') drawCanvasBoxMarker(c2d, win, ann, targetEl, color);
       else if (ann.type === 'arrow') drawCanvasArrowMarker(c2d, doc, win, ann, color);
@@ -3840,13 +4309,57 @@
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(buildSerializedViewportSvg(doc, win, width, height));
   }
 
-  function saveAnnotatedHtml(ctx) {
+  async function saveViaFileSystemAccess(ctx, htmlText, suggestedName, forceSaveAs) {
+    let handle = forceSaveAs ? null : ctx.savedFileHandle;
+    const reused = Boolean(handle);
+    if (!handle) {
+      try {
+        handle = await window.showSaveFilePicker({
+          suggestedName,
+          types: [{ description: 'HTML Review Studio', accept: { 'text/html': ['.html'] } }]
+        });
+      } catch (err) {
+        return { status: err && err.name === 'AbortError' ? 'cancelled' : 'fallback' };
+      }
+    }
+    try {
+      const writable = await handle.createWritable();
+      await writable.write(htmlText);
+      await writable.close();
+      ctx.savedFileHandle = handle;
+      return { status: 'written', fileName: handle.name || suggestedName };
+    } catch (err) {
+      if (reused) ctx.savedFileHandle = null;
+      return { status: err && err.name === 'AbortError' ? 'cancelled' : 'fallback' };
+    }
+  }
+
+  function canUseFileSystemSave() {
+    if (typeof window.showSaveFilePicker !== 'function' || window.RON_REVIEW_BRIDGE) return false;
+    const isNative = /\[native code\]/.test(Function.prototype.toString.call(window.showSaveFilePicker));
+    if (isNative && navigator.webdriver) return false;
+    return true;
+  }
+
+  async function saveAnnotatedHtml(ctx, opts) {
     const safeName = sanitizeFilenamePart(ctx.state.reviewerName, 'Feedback');
     const baseSlug = sanitizeFilenamePart(ctx.config.filePrefix || 'Page-Review', 'Page-Review');
     const fileName = `${baseSlug}_${safeName}_${new Date().toISOString().slice(0, 10)}.html`;
-    triggerDownload(buildCleanSavedHtml(ctx), 'text/html;charset=utf-8', fileName);
+    const htmlText = buildCleanSavedHtml(ctx);
+
+    if (canUseFileSystemSave()) {
+      const res = await saveViaFileSystemAccess(ctx, htmlText, fileName, Boolean(opts?.saveAs));
+      if (res.status === 'cancelled') return false;
+      if (res.status === 'written') {
+        markDirty(ctx, false);
+        showToast(ctx, tr(ctx, 'tSavedOverwrite', res.fileName, ctx.state.annotations.length), 'ok');
+        return true;
+      }
+    }
+    triggerDownload(htmlText, 'text/html;charset=utf-8', fileName);
     markDirty(ctx, false);
     showToast(ctx, tr(ctx, 'tSaved', fileName, ctx.state.annotations.length), 'ok');
+    return true;
   }
 
   function formatVisualStyleMd(vs) {
@@ -3952,12 +4465,26 @@
     if (ctx.state.mode !== 'browse') setMode(ctx, 'browse');
   }
 
+  function isSaveShortcut(e) {
+    return (e.ctrlKey || e.metaKey) && !e.altKey && (e.key || '').toLowerCase() === 's';
+  }
+
+  function isShortcutBlocked(ctx, e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return true;
+    if (/input|textarea|select/i.test(e.target?.tagName || '') || e.target?.isContentEditable) return true;
+    return Boolean(ctx.ui.composerModal?.classList.contains('is-open') || ctx.ui.markupModal?.classList.contains('is-open'));
+  }
+
   function handleGlobalKeydown(ctx, e) {
     if (e.isComposing || e.__rrSyntheticVpReset) return;
+    if (e.key === 'Alt') { setAltPressed(ctx, true); return; }
+    if (isSaveShortcut(e)) {
+      e.preventDefault();
+      void saveAnnotatedHtml(ctx, { saveAs: Boolean(e.shiftKey) });
+      return;
+    }
     if (e.key === 'Escape') { handleEscapeKey(ctx); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/input|textarea|select/i.test(e.target?.tagName || '') || e.target?.isContentEditable) return;
-    if (ctx.ui.composerModal?.classList.contains('is-open') || ctx.ui.markupModal?.classList.contains('is-open')) return;
+    if (isShortcutBlocked(ctx, e)) return;
 
     const actions = {
       v: () => setMode(ctx, 'browse'),
@@ -4068,6 +4595,7 @@
     const saveOverride = pickField(ctx, ctx.config?.ui, 'saveButtonLabel', 'saveButtonLabelZh');
     const saveSpan = ctx.ui.saveBtn?.querySelector('[data-i18n="saveHtml"]');
     if (saveOverride && saveSpan) saveSpan.textContent = saveOverride;
+    if (ctx.ui.saveBtn && !saveOverride) ctx.ui.saveBtn.title = tr(ctx, 'tSaveBtnTip');
     if (ctx.ui.reviewerInput) ctx.ui.reviewerInput.placeholder = tr(ctx, 'namePlaceholder');
     if (ctx.ui.compText) ctx.ui.compText.placeholder = tr(ctx, 'feedbackPlaceholder');
     if (ctx.ui.compSuggestedText) ctx.ui.compSuggestedText.placeholder = tr(ctx, 'rewritePlaceholder');
@@ -4314,6 +4842,27 @@
     });
   }
 
+  function toggleMinimapPin(ctx) {
+    const sess = ctx.activeMinimapSession;
+    if (!sess) return;
+    sess.pinned = !sess.pinned;
+    updateMinimapPinUI(ctx, sess.pinned);
+    if (sess.pinned) {
+      clearTimeout(sess.flashTimer);
+      clearTimeout(sess.minimapTimer);
+      if (!sess.layer) spawnSimilarBoxes(sess.doc, sess.win, sess, -1);
+      else {
+        sess.layer.querySelectorAll('.rr-similar-flash').forEach(b => b.classList.add('is-pinned'));
+        sess.fixedLayer?.querySelectorAll('.rr-similar-flash').forEach(b => b.classList.add('is-pinned'));
+      }
+      return;
+    }
+    sess.layer?.querySelectorAll('.rr-similar-flash').forEach(b => b.classList.remove('is-pinned'));
+    sess.fixedLayer?.querySelectorAll('.rr-similar-flash').forEach(b => b.classList.remove('is-pinned'));
+    sess.flashTimer = setTimeout(() => { if (!sess.pinned) clearSimilarBoxesOnly(sess); }, SIMILAR_FLASH_DURATION_MS);
+    scheduleMinimapIdleHide(ctx, sess);
+  }
+
   function bindToolbarControls(ctx) {
     document.querySelectorAll('[data-rr-lang]').forEach(b => b.addEventListener('click', () => applyLanguage(ctx, b.dataset.rrLang, true)));
     document.querySelectorAll('[data-rr-mode]').forEach(b => b.addEventListener('click', () => setMode(ctx, b.dataset.rrMode)));
@@ -4325,7 +4874,7 @@
     onClickId('rrBtnFreeze3s', () => startDelayedFreeze(ctx, 3));
     onClickId('rrUnfreezeBannerBtn', () => unfreezeHover(ctx, false));
     onClickId('rrBtnScreenshot', () => exportAnnotatedScreenshot(ctx));
-    onClickId('rrBtnSaveHtml', () => saveAnnotatedHtml(ctx));
+    onClickId('rrBtnSaveHtml', (e) => { void saveAnnotatedHtml(ctx, { saveAs: Boolean(e && e.shiftKey) }); });
     onClickId('rrBtnCopyBrief', () => copyText(ctx, buildDevMarkdownBrief(ctx), tr(ctx, 'tBriefCopied')));
     onClickId('rrBtnExportJson', () => exportJson(ctx));
     onClickId('rrBtnCollapseChrome', () => setChromeCollapsed(ctx, !ctx.state.chromeCollapsed, 'manual'));
@@ -4338,26 +4887,7 @@
       if (ctx.activeMinimapSession) clearSimilarFlash(ctx.activeMinimapSession.doc, ctx);
       else if (ctx.ui.minimapEl) ctx.ui.minimapEl.hidden = true;
     });
-    ctx.ui.minimapPinBtn?.addEventListener('click', () => {
-      const sess = ctx.activeMinimapSession;
-      if (!sess) return;
-      sess.pinned = !sess.pinned;
-      updateMinimapPinUI(ctx, sess.pinned);
-      if (sess.pinned) {
-        clearTimeout(sess.flashTimer);
-        clearTimeout(sess.minimapTimer);
-        if (!sess.layer) spawnSimilarBoxes(sess.doc, sess.win, sess, -1);
-        else {
-          sess.layer.querySelectorAll('.rr-similar-flash').forEach(b => b.classList.add('is-pinned'));
-          sess.fixedLayer?.querySelectorAll('.rr-similar-flash').forEach(b => b.classList.add('is-pinned'));
-        }
-      } else {
-        sess.layer?.querySelectorAll('.rr-similar-flash').forEach(b => b.classList.remove('is-pinned'));
-        sess.fixedLayer?.querySelectorAll('.rr-similar-flash').forEach(b => b.classList.remove('is-pinned'));
-        sess.flashTimer = setTimeout(() => { if (!sess.pinned) clearSimilarBoxesOnly(sess); }, SIMILAR_FLASH_DURATION_MS);
-        scheduleMinimapIdleHide(ctx, sess);
-      }
-    });
+    ctx.ui.minimapPinBtn?.addEventListener('click', () => toggleMinimapPin(ctx));
     bindImportJson(ctx);
   }
 
@@ -4374,8 +4904,10 @@
     bindModalToggle('rrBtnMatrix', 'rrMatrixClose', ctx.ui.matrixModal);
 
     document.addEventListener('keydown', (e) => handleGlobalKeydown(ctx, e));
+    document.addEventListener('keyup', (e) => { if (e.key === 'Alt') setAltPressed(ctx, false); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') setAltPressed(ctx, false); });
     window.addEventListener('mouseup', () => cancelAllDrags(ctx));
-    window.addEventListener('blur', () => cancelAllDrags(ctx));
+    window.addEventListener('blur', () => { cancelAllDrags(ctx); setAltPressed(ctx, false); });
     window.addEventListener('beforeunload', (e) => { if (ctx.state.isDirty) { e.preventDefault(); e.returnValue = ''; } });
   }
 
@@ -4416,6 +4948,7 @@
       chromeCollapsed: false,
       chromeCollapsedByAuto: false,
       chromeAutoHide: readStoredPref(projectKey, '_chrome_autohide', disableLs) !== '0',
+      altPressed: false,
       isDirty: false,
       overallNote: String(embeddedPayload?.overallNote ?? embeddedPayload?.overall_note ?? readStoredPref(projectKey, '_overall_note', disableLs) ?? ''),
       annotations: createInitialAnnotations(embeddedPayload, projectKey, categories, disableLs),
@@ -4501,7 +5034,11 @@
       unfreezeHover: (s) => unfreezeHover(ctx, s),
       startDelayedFreeze: (s) => startDelayedFreeze(ctx, s),
       locateAnnotation: (id) => locateAnnotation(ctx, id),
-      saveAnnotatedHtml: () => saveAnnotatedHtml(ctx),
+      resolveElement: (meta, paneId) => {
+        const pane = paneId ? getPane(ctx, paneId) : getActivePane(ctx);
+        return pane?.doc ? resolveElementWithFallback(pane.doc, meta) : { el: null, level: 0 };
+      },
+      saveAnnotatedHtml: (opts) => saveAnnotatedHtml(ctx, opts),
       exportScreenshots: () => exportAnnotatedScreenshot(ctx),
       buildDevMarkdownBrief: () => buildDevMarkdownBrief(ctx),
       openComposer: (d, e) => openComposer(ctx, d, e)
@@ -4509,8 +5046,7 @@
     window.HTML_REVIEW_STUDIO = window.RON_REVIEW_KIT;
   }
 
-  function queryStudioUI() {
-    const byId = (id) => document.getElementById(id);
+  function queryStageAndChromeUI(byId) {
     return {
       frame: byId('rrStageFrame'),
       frameWrap: byId('rrFrameWrap'),
@@ -4544,7 +5080,12 @@
       vtabPrevBtn: byId('rrVtabPrev'),
       vtabNextBtn: byId('rrVtabNext'),
       versionTabsEl: byId('rrVersionTabs'),
-      versionDescEl: byId('rrVersionDesc'),
+      versionDescEl: byId('rrVersionDesc')
+    };
+  }
+
+  function querySidebarAndModalUI(byId) {
+    return {
       sidebarListEl: byId('rrSidebarList'),
       countBadgeEl: byId('rrCountBadge'),
       frozenBannerEl: byId('rrFrozenBanner'),
@@ -4586,6 +5127,11 @@
     };
   }
 
+  function queryStudioUI() {
+    const byId = (id) => document.getElementById(id);
+    return { ...queryStageAndChromeUI(byId), ...querySidebarAndModalUI(byId) };
+  }
+
   function isSelfNestedStudio() {
     if (window.__RR_SELF_NESTED__) return true;
     if (window.self === window.top) return false;
@@ -4597,6 +5143,34 @@
       if (window.name === 'rrStageFrame' || window.name === 'rrStageFrameMobile') return true;
     }
     return false;
+  }
+
+  function createStudioContext(config, assetMap, embeddedPayload) {
+    const derivedId = config.projectId || ('proj_' + simpleHash((config.projectTitle || '') + '|' + (config.versions || []).map(v => v.id).join(',')));
+    const projectKey = STORAGE_KEY_PREFIX + derivedId;
+    const categories = resolveCategories(config);
+    const ui = queryStudioUI();
+    return {
+      config,
+      assetMap,
+      projectKey,
+      categories,
+      quickPhrases: resolveQuickPhrases(config),
+      ui,
+      panes: {
+        primary: createPaneState('primary', 'desktop', 'rrStageFrame', ui.frame, ui.frameWrap),
+        mobile: createPaneState('mobile', 'mobile', 'rrStageFrameMobile', ui.frameMobile, ui.frameWrapMobile)
+      },
+      scrollSyncLock: { sourceId: null, timer: null },
+      toastTimer: null,
+      overallSaveTimer: null,
+      overallPendingSync: false,
+      pendingDraft: null,
+      savedFileHandle: null,
+      activeMinimapSession: null,
+      chromeTransitionUntil: 0,
+      state: createInitialState(config, embeddedPayload, projectKey, categories)
+    };
   }
 
   function initStudio() {
@@ -4614,34 +5188,7 @@
       defaultVersion: 'MAIN',
       versions: []
     });
-    const assetMap = readScriptJson('ron-asset-map', {});
-    const embeddedPayload = readScriptJson('ron-review-payload', null);
-    const derivedId = config.projectId || ('proj_' + simpleHash((config.projectTitle || '') + '|' + (config.versions || []).map(v => v.id).join(',')));
-    const projectKey = STORAGE_KEY_PREFIX + derivedId;
-    const categories = resolveCategories(config);
-    const quickPhrases = resolveQuickPhrases(config);
-
-    const ui = queryStudioUI();
-    const ctx = {
-      config,
-      assetMap,
-      projectKey,
-      categories,
-      quickPhrases,
-      ui,
-      panes: {
-        primary: createPaneState('primary', 'desktop', 'rrStageFrame', ui.frame, ui.frameWrap),
-        mobile: createPaneState('mobile', 'mobile', 'rrStageFrameMobile', ui.frameMobile, ui.frameWrapMobile)
-      },
-      scrollSyncLock: { sourceId: null, timer: null },
-      toastTimer: null,
-      overallSaveTimer: null,
-      overallPendingSync: false,
-      pendingDraft: null,
-      activeMinimapSession: null,
-      chromeTransitionUntil: 0,
-      state: createInitialState(config, embeddedPayload, projectKey, categories)
-    };
+    const ctx = createStudioContext(config, readScriptJson('ron-asset-map', {}), readScriptJson('ron-review-payload', null));
 
     bindStudioControls(ctx);
     applyUiHints(ctx);

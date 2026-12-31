@@ -1,13 +1,27 @@
 ---
 name: html-review-studio
-description: Use when packaging any local HTML page or multi-version A/B/C prototype into a standalone offline bilingual (EN/ZH) visual annotation HTML with Pin (P), Box Draw (B), Arrow Pointer (A), Desktop+Mobile Split Viewport with Sync Scroll, Similar-Element Batch Apply + Flash, Load Original Before->After Copy Rewrite, Reference Image Canvas Red-Pen Markup, Freeze Hover (F / 3s Timer), Quick Phrases, One-Click Annotated Screenshot PNG Export, exact CSS selector capture, and One-Click Save, or when extracting feedback and Playwright issue screenshots from a returned annotated HTML/JSON file. Triggers on "可标注 HTML", "批注版", "评审版", "打包审稿", "提取回传批注", "html-review-studio", "pack-review-html", "extract-review-feedback".
+description: Use when packaging any local HTML page or multi-version A/B/C prototype into a standalone offline bilingual (EN/ZH) visual annotation HTML with Pin (P), Box Draw (B), Arrow Pointer (A), Desktop+Mobile Split Viewport with Sync Scroll, Similar-Element Batch Apply + Scroll-Synced Flash & Page Minimap, Collapsible Auto-Hide Chrome (H), Load Original Before->After Copy Rewrite, Reference Image Canvas Red-Pen & Privacy Mosaic Markup, Hover + Animation/Video Dual Freeze (F / 3s Timer), Alt-Key Dimension & Spacing Ruler, File System Access In-Place Save (Ctrl+S), 4-Tier Fallback Anchor Locator, Quick Phrases, One-Click Annotated Screenshot PNG Export, exact CSS selector capture, and One-Click Save, or when extracting feedback and Playwright issue screenshots from a returned annotated HTML/JSON file. Triggers on "可标注 HTML", "批注版", "评审版", "打包审稿", "提取回传批注", "html-review-studio", "pack-review-html", "extract-review-feedback".
 ---
 
-# HTML Review Studio (v3.1)
+# HTML Review Studio (v3.2)
 
 Turn **any local HTML page** (single page or multi-version A/B/C prototype) into a **100% offline, single-file, bilingual (`EN / 中文`) interactive review HTML** — and extract exact DOM/CSS fix briefs plus annotated issue screenshots when reviewers send the annotated HTML back.
 
 All scripts live in the `scripts/` folder right alongside this `SKILL.md` (zero hardcoded absolute paths). On macOS/Linux use `python3` if `python` is unavailable.
+
+## What's New in v3.2
+- **File System Access API In-Place Save (`Ctrl+S` / `Cmd+S` / `Shift+Click` Save As)**:
+  - On supported Chromium browsers (outside live host bridges), clicking Save or pressing `Ctrl+S` picks a file once via `window.showSaveFilePicker`, keeps the handle in memory only (never serialized), and overwrites the same `.html` file in place on subsequent saves — eliminating `Page-Review (1)(2)(3).html` download clutter.
+  - `Shift+Click` Save (or `Ctrl+Shift+S`) forces Save As; cancelling preserves dirty state without fallback spam; unsupported browsers seamlessly fall back to classic download.
+- **4-Tier Anti-Drift DOM Anchor Locator (`anchorHints` + `resolveElementWithFallback`)**:
+  - `extractDomMeta` records lightweight `anchorHints` (`nearestHeading`, `textPrefix`, `attrSignature` from `id`/`data-testid`/`aria-label`/`name`/normalized `href`/`src`).
+  - Markers, Locate replay, Arrow endpoints, offline canvas export, and Playwright screenshots resolve targets through **L1 `cssSelector` → L2 `xpath` → L3 `attrSignature`/`id` → L4 `tag + textPrefix + nearestHeading` semantic scoring**, with a drift guard that catches `:nth-of-type` shifts onto neighboring siblings.
+- **Hover + Animation / `<video>` Dual Freeze (`F` / `3s Timer`)**:
+  - Locking hover menus simultaneously adds `html.rr-freeze-anim` to pause CSS animations/transitions and pauses playing `<video>` elements (`data-rr-paused-video="1"`), while exempting `.rr-locate-flash` and `.rr-similar-flash`. Pressing `F` with no menu open directly pauses active page animations/videos; unfreezing resumes only studio-paused videos.
+- **Reference Image Canvas Privacy Mosaic Brush (`▦ 隐私打码` / `Privacy Mosaic`)**:
+  - Adds a 4th `mosaic` tool to `#rrMarkupModal` using fast offscreen pixel-block downscale/upscale with dashed drag preview, full multi-step `Undo`/`Clear` support, and irreversible WebP flattening on save.
+- **Alt-Key Lightweight Element Dimension & Spacing Ruler**:
+  - Holding `Alt` while hovering in **Browse (`V`)** or **Pin (`P`)** mode displays exact `W × H px` dimensions and 4-way dashed distance pills (`↑/↓/←/→ Npx`) to parent/adjacent siblings with anti-overlap badge placement, clearing immediately on `keyup` / `blur` / `visibilitychange`.
 
 ## What's New in v3.1
 - **Scroll-Synced Similar-Element Flash & Interactive Page Minimap**:

@@ -238,6 +238,34 @@ class HtmlReviewStudioOssTests(unittest.TestCase):
             self.assertEqual(reg["remote"], "https://example.com/a.png")
             self.assertEqual(reg["missing"], "./assets/nope.png")
 
+    def test_v32_capabilities_present_in_packed_html(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_html = Path(tmp) / "v32-Sample.html"
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-u",
+                    str(SCRIPTS / "pack-review-html.py"),
+                    str(EXAMPLES / "sample-page.html"),
+                    "-o",
+                    str(out_html),
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            packed = out_html.read_text(encoding="utf-8")
+            for token in (
+                'data-rr-mtool="mosaic"',
+                "showSaveFilePicker",
+                "resolveElementWithFallback",
+                "rr-freeze-anim",
+                "rr-ruler-layer",
+                "drawMarkupMosaic",
+                "window.HTML_REVIEW_STUDIO = window.RON_REVIEW_KIT",
+            ):
+                self.assertIn(token, packed)
+
 
 if __name__ == "__main__":
     unittest.main()
